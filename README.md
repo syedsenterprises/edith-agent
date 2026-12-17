@@ -88,3 +88,17 @@ MIT. See `LICENSE`.
 - Agent workflows: `workflow launch|decide|learn|sell <job>` chains agents in order
 - CSV export (tasks/notes/events/focus) and tasks CSV import; JSON export/import covers everything
 - 4 themes (dark/light/amber/violet), shortcuts: Ctrl+K, Ctrl+S export, Alt+1..6 agents, `?` help
+
+### v3 additions
+- Flashcards with SM-2-style spaced repetition (`card Q | A | deck`, `review`, grade 1-4)
+- Generic expense tracker with category bars (`spend 250 food lunch`) — amounts only, no account or bank link
+- Global search across everything (`/`), undo/redo (Ctrl+Z / Ctrl+Shift+Z)
+- Encrypted backup (AES-256-GCM + PBKDF2, WebCrypto, local only) and backup-due reminders
+- Validated/sanitised import, text-size controls, installable PWA manifest (data-URI)
+
+### v4 additions
+- Journal: one entry a day with mood, writing prompts, streak, search (`journal <text>`)
+- Bookmarks with tags and search (`bookmark Title | https://example.com | tags`); http/https only
+- Dev tools, all offline: regex tester (capture groups, nested-quantifier guard), line diff, cron explainer with next 3 runs (`cron 0 9 * * 1-5`)
+- Unit converter (length/mass/volume/area/time/data/speed/temperature) plus currency using **offline reference rates you can edit** — not live market rates, not financial advice
+- Journal, bookmarks and rates included in JSON/encrypted export, CSV export, global search, stats and undo

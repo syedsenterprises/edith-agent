@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="E.D.I.T.H OS">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c0f0e'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='bold' fill='%232ee6a8' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href='data:application/manifest+json,{"name":"E.D.I.T.H OS","short_name":"EDITH OS","description":"Single-file offline command center. Your data stays in your browser.","display":"standalone","background_color":"%230c0f0e","theme_color":"%230c0f0e","start_url":".","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230c0f0e%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2758%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27%232ee6a8%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'>
-<title>E.D.I.T.H OS v3 — Offline Command Center</title>
-<meta name="description" content="Single-file offline command center: agents, memory, tasks, flashcards, expenses, focus, tools and voice. Your data stays in your browser.">
+<title>E.D.I.T.H OS v4 — Offline Command Center</title>
+<meta name="description" content="Single-file offline command center: agents, memory, tasks, journal, bookmarks, flashcards, focus, dev tools and voice. Your data stays in your browser.">
 <style>
 :root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -65,10 +65,14 @@ mark{background:var(--acc2);color:#2a1a00;border-radius:3px}
 .flash{border:1px solid var(--line);border-radius:12px;padding:22px 16px;text-align:center;background:var(--panel2);min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:8px}
 .flash .q{font-size:20px;font-weight:700;word-break:break-word}.flash .a{color:var(--acc);word-break:break-word;white-space:pre-wrap}
 .grades button{flex:1}.banner{border:1px solid var(--acc2);color:var(--acc2);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:none}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;background:#0a0d0c;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:300px;overflow:auto}
+body[data-theme="light"] .mono{background:#f7f2e2}.dadd{color:var(--acc)}.ddel{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.sub{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v3</small></div>
+<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v4</small></div>
 <span class="pill on" id="netPill">offline core ready</span>
 <span class="pill" id="clock">--:--</span>
 <span class="pill">data stays in this browser</span>
@@ -85,11 +89,11 @@ mark{background:var(--acc2);color:#2a1a00;border-radius:3px}
 <section class="card span12"><h2>Command — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
 <div class="row"><input id="cmd" aria-label="Command" placeholder="Try: find exam · remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
 <button class="fix" id="runBtn">Run</button></div>
-<p class="mut" style="margin:8px 0 0">Commands: <b>remember · note · event 2026-12-21 Stats exam · today · stats · workflow launch &lt;job&gt; · card front | back · review · spend 250 food lunch · theme amber · task · calc · focus · agent &lt;name&gt; &lt;job&gt; · csv · export · help</b></p>
+<p class="mut" style="margin:8px 0 0">Commands: <b>remember · note · event 2026-12-21 Stats exam · today · stats · workflow launch &lt;job&gt; · card front | back · review · journal today I shipped · bookmark Docs | https://example.com | ref · cron 0 9 * * 1-5 · regex \d+ in order 42 · spend 250 food lunch · theme amber · task · calc · focus · agent &lt;name&gt; &lt;job&gt; · csv · export · help</b></p>
 <div id="out" style="margin-top:12px" role="status" aria-live="polite" tabindex="0">E.D.I.T.H OS ready. Offline core works with no account and no server.
 Pick an agent below, give it a job, or type help.</div></section>
 
-<section class="card span12" aria-label="Global search"><h2>Global search — notes · tasks · memory · habits · goals · events · flashcards · expenses · <kbd>/</kbd></h2>
+<section class="card span12" aria-label="Global search"><h2>Global search — notes · tasks · memory · journal · bookmarks · habits · goals · events · flashcards · expenses · <kbd>/</kbd></h2>
 <div class="row"><input id="gq" type="search" placeholder="Search everything…" aria-label="Search everything" autocomplete="off">
 <button type="button" class="fix" id="gqBtn">Search</button></div>
 <ul id="gResults" aria-live="polite"></ul></section>
@@ -189,6 +193,64 @@ Pick an agent below, give it a job, or type help.</div></section>
 <ul id="expList"></ul>
 <p class="mut">Command: <b>spend 250 food lunch</b> · <b>expenses</b> = totals. Amounts only — no account, no bank link, stored locally like everything else.</p></section>
 
+
+<section class="card span6" aria-label="Journal"><h2>Journal — one entry a day · <span id="journalStreak">0-day streak</span></h2>
+<div class="row"><input type="date" id="journalDate" aria-label="Journal date" style="flex:0 1 160px">
+<select id="journalMood" aria-label="Mood" style="flex:0 1 150px"><option value="">Mood…</option><option>😄 great</option><option>🙂 ok</option><option>😐 flat</option><option>😔 low</option><option>😤 stressed</option></select>
+<button type="button" class="ghost fix" id="promptBtn">Prompt</button></div>
+<textarea id="journalBody" aria-label="Journal entry" placeholder="What happened today? One honest paragraph beats a perfect page." style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="journalBtn">Save entry</button></div>
+<input id="journalQ" type="search" aria-label="Search journal" placeholder="Search journal…" style="margin-top:8px">
+<div id="journalList" style="margin-top:10px"></div>
+<p class="mut">Command: <b>journal &lt;text&gt;</b> saves today's entry. Stored only in this browser, included in export/backup.</p></section>
+
+<section class="card span6" aria-label="Bookmarks"><h2>Bookmarks — links worth keeping</h2>
+<div class="row"><input id="bmTitle" aria-label="Bookmark title" placeholder="Title…">
+<input id="bmTags" aria-label="Bookmark tags" placeholder="Tags (comma separated)" style="flex:0 1 170px"></div>
+<div class="row" style="margin-top:8px"><input id="bmUrl" aria-label="Bookmark URL" placeholder="https://…">
+<button type="button" class="fix" id="bmBtn">Add</button></div>
+<input id="bmQ" type="search" aria-label="Search bookmarks" placeholder="Search title / url / tag…" style="margin-top:8px">
+<ul id="bmList"></ul>
+<p class="mut">Command: <b>bookmark Title | https://example.com | tag1, tag2</b> · <b>bookmarks</b> lists them. Only http/https links are accepted.</p></section>
+
+<section class="card span12" aria-label="Developer tools"><h2>Dev tools — regex · diff · cron · converter (all offline)</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+<div class="sub"><h2>Regex tester</h2>
+<div class="row"><input id="rxPat" aria-label="Regex pattern" placeholder="Pattern, e.g. \b\d{4}\b">
+<input id="rxFlags" aria-label="Regex flags" placeholder="flags" maxlength="6" style="flex:0 1 80px"></div>
+<textarea id="rxText" aria-label="Text to test" placeholder="Text to test against…" style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="rxBtn">Test regex</button></div>
+<div class="mono" id="rxOut" style="margin-top:8px" aria-live="polite">Matches and capture groups appear here.</div>
+<p class="mut">Command: <b>regex \d+ in order 42</b></p></div>
+<div class="sub"><h2>Text diff (line by line)</h2>
+<textarea id="diffA" aria-label="Original text" placeholder="Original text…"></textarea>
+<textarea id="diffB" aria-label="New text" placeholder="New text…" style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="diffBtn">Compare</button></div>
+<div class="mono" id="diffOut" style="margin-top:8px" aria-live="polite">+ added · − removed lines appear here.</div></div>
+<div class="sub"><h2>Cron explainer</h2>
+<div class="row"><input id="cronIn" aria-label="Cron expression" placeholder="0 9 * * 1-5">
+<button type="button" class="fix" id="cronBtn">Explain</button></div>
+<div class="row" style="margin-top:8px">
+<button type="button" class="ghost" data-cron="*/15 * * * *">every 15 min</button>
+<button type="button" class="ghost" data-cron="0 9 * * 1-5">weekday 9am</button>
+<button type="button" class="ghost" data-cron="30 2 1 * *">monthly</button></div>
+<div class="mono" id="cronOut" style="margin-top:8px" aria-live="polite">Plain-English schedule + next 3 runs (your local time).</div>
+<p class="mut">Command: <b>cron 0 9 * * 1-5</b></p></div>
+<div class="sub"><h2>Unit &amp; currency converter</h2>
+<div class="row"><input id="convAmt" type="number" step="any" aria-label="Amount" placeholder="Amount" style="flex:0 1 110px">
+<select id="convFrom" aria-label="From unit"></select><select id="convTo" aria-label="To unit"></select></div>
+<div class="row" style="margin-top:8px"><button type="button" id="convBtn">Convert</button></div>
+<div class="mono" id="convOut" style="margin-top:8px" aria-live="polite">e.g. 5 km → mile, 100 USD → INR</div>
+<div class="row" style="margin-top:8px"><select id="rateCode" aria-label="Currency to edit rate for"></select>
+<input id="rateVal" type="number" step="any" min="0" aria-label="Units per 1 USD" placeholder="units per 1 USD">
+<button type="button" class="ghost fix" id="rateBtn">Save rate</button></div>
+<p class="mut">Currency uses <b>offline reference rates you can edit</b> — not live market rates, not financial advice. Check a live source before paying anyone. Command: <b>convert 100 usd to inr</b></p>
+<table aria-label="Offline reference table"><tr><th>Reference</th><th>Value</th></tr>
+<tr><td>1 mile</td><td>1.609344 km</td></tr><tr><td>1 lb</td><td>0.453592 kg</td></tr>
+<tr><td>1 US gal</td><td>3.78541 L</td></tr><tr><td>1 acre</td><td>4046.86 m²</td></tr>
+<tr><td>1 GiB</td><td>1073741824 bytes</td></tr><tr><td>Rates (per 1 USD)</td><td id="rateTableVal">—</td></tr></table></div>
+</div></section>
+
 <section class="card span12"><h2>Settings — optional online brain + your data</h2>
 <div class="row">
 <input id="apiUrl" aria-label="API endpoint" placeholder="API endpoint (OpenAI-compatible)">
@@ -222,15 +284,16 @@ set(k,v){try{localStorage.setItem("edithos:"+k,JSON.stringify(v));return true}ca
 let S={tasks:store.get("tasks",[]),mem:store.get("mem",[]),habits:store.get("habits",[]),
 goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api",{}),speak:store.get("speak",false),
 notes:store.get("notes",[]),events:store.get("events",[]),sessions:store.get("sessions",[]),theme:store.get("theme","dark"),
-cards:store.get("cards",[]),expenses:store.get("expenses",[]),lastExport:store.get("lastExport",0),
+cards:store.get("cards",[]),expenses:store.get("expenses",[]),journal:store.get("journal",[]),
+bookmarks:store.get("bookmarks",[]),rates:store.get("rates",null),lastExport:store.get("lastExport",0),
 fontScale:store.get("fontScale",100),cur:store.get("cur","$")};
-const DATA_KEYS=["tasks","mem","habits","goals","focusMin","notes","events","sessions","cards","expenses"];
+const DATA_KEYS=["tasks","mem","habits","goals","focusMin","notes","events","sessions","cards","expenses","journal","bookmarks"];
 const snap=()=>JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,S[k]])));
 let undoStack=[],redoStack=[],lastSnap=null,restoring=false;
 const save=()=>{const cur=snap();
  if(lastSnap!==null&&cur!==lastSnap&&!restoring){undoStack.push(lastSnap);if(undoStack.length>30)undoStack.shift();redoStack=[]}
  lastSnap=cur;
- for(const k of[...DATA_KEYS,"api","speak","theme","lastExport","fontScale","cur"])store.set(k,S[k]);
+ for(const k of[...DATA_KEYS,"api","speak","theme","lastExport","fontScale","cur","rates"])store.set(k,S[k]);
  const u=$("undoBtn");if(u)u.disabled=!undoStack.length};
 function restoreSnap(s){restoring=true;Object.assign(S,JSON.parse(s));save();restoring=false;lastSnap=snap();render()}
 function undo(){if(!undoStack.length)return out("Nothing to undo.");redoStack.push(snap());restoreSnap(undoStack.pop());out("Undone. Ctrl+Shift+Z to redo.")}
@@ -303,16 +366,33 @@ function calc(expr){
  if(!isFinite(v))throw new Error("not a finite number");
  return Math.round(v*1e10)/1e10;
 }
+const DEFAULT_RATES={USD:1,EUR:0.92,GBP:0.79,INR:83,JPY:150,AED:3.67,AUD:1.52,CAD:1.36,SGD:1.34,CNY:7.2};
+const rates=()=>Object.assign({},DEFAULT_RATES,S.rates||{});
+const UNITS={km:1000,m:1,cm:.01,mm:.001,mile:1609.344,mi:1609.344,ft:0.3048,inch:0.0254,in:0.0254,yd:0.9144,
+ kg:1,g:.001,mg:1e-6,lb:0.453592,oz:0.0283495,tonne:1000,
+ l:1,ml:.001,gal:3.78541,cup:0.236588,
+ sqm:1,sqkm:1e6,acre:4046.86,hectare:10000,sqft:0.092903,
+ sec:1,min:60,hr:3600,day:86400,week:604800,
+ byte:1,kb:1000,mb:1e6,gb:1e9,tb:1e12,kib:1024,mib:1048576,gib:1073741824,
+ kmh:0.277778,mph:0.44704,ms:1,knot:0.514444};
+const UNIT_GROUPS=[["km","m","cm","mm","mile","ft","inch","yd"],["kg","g","mg","lb","oz","tonne"],
+ ["l","ml","gal","cup"],["sqm","sqkm","acre","hectare","sqft"],["sec","min","hr","day","week"],
+ ["byte","kb","mb","gb","tb","kib","mib","gib"],["kmh","mph","ms","knot"],["c","f","k"]];
+function convertVal(v,a,b){
+ a=String(a).toLowerCase();b=String(b).toLowerCase();
+ const R=rates(),A=a.toUpperCase(),B=b.toUpperCase();
+ if(A in R&&B in R)return {val:v/R[A]*R[B],note:"offline reference rate (editable below), not a live market rate"};
+ const temp={c:x=>x,f:x=>(x-32)*5/9,k:x=>x-273.15},fromC={c:x=>x,f:x=>x*9/5+32,k:x=>x+273.15};
+ if(a in temp&&b in temp)return {val:fromC[b](temp[a](v)),note:""};
+ const ga=UNIT_GROUPS.find(g=>g.includes(a)),gb=UNIT_GROUPS.find(g=>g.includes(b));
+ if(!ga||ga!==gb)throw new Error("cannot convert "+a+" to "+b+" — same family only (length, mass, volume, area, time, data, speed, temperature, currency)");
+ return {val:v*UNITS[a]/UNITS[b],note:""};
+}
 function convert(q){
  const m=String(q).toLowerCase().match(/^([\d.]+)\s*([a-z]+)\s+(?:to|in)\s+([a-z]+)$/);
- if(!m)throw new Error("try: convert 5 km to mile");
- const v=+m[1],a=m[2],b=m[3];
- const U={km:1000,m:1,cm:.01,mm:.001,mile:1609.344,mi:1609.344,ft:0.3048,inch:0.0254,in:0.0254,
-  kg:1,g:.001,lb:0.453592,oz:0.0283495,l:1,ml:.001,gal:3.78541};
- if(a==="c"&&b==="f")return v*9/5+32+" °F";
- if(a==="f"&&b==="c")return (v-32)*5/9+" °C";
- if(!(a in U)||!(b in U))throw new Error("units: km m cm mm mile ft inch kg g lb oz l ml gal c f");
- return (Math.round(v*U[a]/U[b]*1e6)/1e6)+" "+b;
+ if(!m)throw new Error("try: convert 5 km to mile · convert 100 usd to inr");
+ const r=convertVal(+m[1],m[2],m[3]);
+ return (Math.round(r.val*1e6)/1e6)+" "+m[3]+(r.note?" ("+r.note+")":"");
 }
 function genPassword(n){n=Math.min(64,Math.max(8,n||20));
  const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*";
@@ -348,7 +428,7 @@ function render(){
   const h=S.habits.find(x=>x.id===b.dataset.h);
   const y=new Date(Date.now()-864e5).toDateString();
   h.streak=(h.last===y)?h.streak+1:1;h.last=today;save();render();toast(h.name+" streak "+h.streak)});
- renderNotes();renderCal();renderStats();renderCards();renderExpenses();renderBackup();
+ renderNotes();renderCal();renderStats();renderCards();renderExpenses();renderBackup();renderJournal();renderBookmarks();
 }
 const addTask=t=>{if(t){S.tasks.push({id:uid(),text:t,done:false});save();render()}};
 const addMem=t=>{if(t){S.mem.push({id:uid(),text:t,when:new Date().toLocaleString()});save();render()}};
@@ -411,6 +491,10 @@ event YYYY-MM-DD <t>   add event      today = today's events
 workflow launch <job>  launch decide learn sell
 card Q | A | deck      add flashcard   review = cards due now
 spend 250 food lunch   log expense     expenses = totals
+journal <text>         today's entry   journal = recent entries
+bookmark T | URL | tags  add bookmark  bookmarks = list
+regex \d+ in <text>    test a pattern  cron 0 9 * * 1-5 = explain
+convert 100 usd to inr offline reference rates (editable, not live)
 backup                 when was your last export?
 theme dark|light|amber|violet
 stats                  focus/task/note totals
@@ -475,6 +559,18 @@ async function runCmd(raw){
     return out("Logged "+money(+m[1])+" · "+m[2]+(m[3]?" · "+m[3]:"")+"\n"+expenseTotalsText())}
    case "expenses":return out(expenseTotalsText());
    case "backup":return out(backupText());
+   case "journal":{if(!rest){const j=S.journal.slice(0,7);
+     return out(j.length?j.map(x=>"• "+x.date+(x.mood?" "+x.mood:"")+" — "+x.body.slice(0,140)).join("\n"):"No journal entries yet. journal <text> starts today.")}
+    addJournal(new Date().toISOString().slice(0,10),"",rest);
+    return out("Journal saved for today. Streak: "+journalStreak()+" day(s).")}
+   case "bookmark":{const p=rest.split("|").map(x=>x.trim());
+     if(p.length<2)return out("Use: bookmark Title | https://example.com | tag1, tag2");
+     const r=addBookmark(p[0],p[1],p[2]||"");return out(r||("Bookmarked: "+p[0]))}
+   case "bookmarks":return out(S.bookmarks.length?S.bookmarks.map(b=>"• "+b.title+" — "+b.url+(b.tags?" ["+b.tags+"]":"")).join("\n"):"No bookmarks yet.");
+   case "regex":{const m=rest.match(/^(\S+)\s+in\s+([\s\S]+)$/);
+     if(!m)return out("Use: regex \\d+ in order 42");
+     return out(regexText(m[1],"",m[2]))}
+   case "cron":return out(cronText(rest));
    default:
     if(/^[\d(]/.test(s))return out(s+" = "+calc(s));
     return deployAgent(s);
@@ -497,8 +593,8 @@ function listen(){
 
 /* ---------- Data ---------- */
 function exportData(){
- const blob=new Blob([JSON.stringify({app:"edith-os",v:3,exported:new Date().toISOString(),
-  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,cur:S.cur},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"edith-os",v:4,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,rates:S.rates,cur:S.cur},null,2)],{type:"application/json"});
  S.lastExport=Date.now();save();renderBackup();
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="edith-os-backup.json";a.click();URL.revokeObjectURL(a.href);
@@ -558,6 +654,7 @@ function statsText(){
  return "Focus: "+S.focusMin+" min total · "+todayMin+" today · "+S.sessions.length+" sessions\n"+
  "Tasks: "+S.tasks.filter(t=>t.done).length+" done / "+S.tasks.filter(t=>!t.done).length+" open\n"+
  "Notes "+S.notes.length+" · Events "+S.events.length+" · Memories "+S.mem.length+" · Habits "+S.habits.length+"\n"+
+ "Journal "+S.journal.length+" entries ("+journalStreak()+"-day streak) · Bookmarks "+S.bookmarks.length+"\n"+
  "Cards "+S.cards.length+" ("+dueCards().length+" due) · "+expenseTotalsText().replace(/\n/g," · ")+"\n"+backupText();
 }
 function renderStats(){
@@ -595,7 +692,9 @@ function exportCSV(){
  for(const x of S.sessions)c+=["focus",x.min+" min","",x.date,""].map(csvCell).join(",")+"\n";
  for(const x of S.cards)c+=["card",x.front,x.back,x.deck||"",new Date(x.due).toISOString().slice(0,10)].map(csvCell).join(",")+"\n";
  for(const x of S.expenses)c+=["expense",x.amt,x.cat+(x.note?" · "+x.note:""),x.date,""].map(csvCell).join(",")+"\n";
- download("edith-os-export.csv",c,"text/csv");out("CSV exported: tasks, notes, events, focus, flashcards, expenses.");
+ for(const x of S.journal)c+=["journal",x.mood,x.body,x.date,""].map(csvCell).join(",")+"\n";
+ for(const x of S.bookmarks)c+=["bookmark",x.title,x.url,x.tags,""].map(csvCell).join(",")+"\n";
+ download("edith-os-export.csv",c,"text/csv");out("CSV exported: tasks, notes, events, focus, flashcards, expenses, journal, bookmarks.");
 }
 const WORKFLOWS={launch:["planner","builder","writer","guard"],decide:["analyst","guard","mentor"],
  learn:["mentor","planner","analyst"],sell:["writer","analyst","guard"]};
@@ -644,13 +743,19 @@ function sanitizeImport(j){
   reps:Math.min(100000,Math.max(0,parseInt(x.reps)||0)),due:isFinite(+x.due)?+x.due:Date.now()})));
  o.expenses=cleanIds(arr(j.expenses).filter(x=>x&&isFinite(+x.amt)&&+x.amt>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))
   .map(x=>({id:str(x.id,64),amt:Math.min(1e9,+x.amt),cat:str(x.cat,80)||"misc",note:str(x.note,300),date:x.date})));
+ o.journal=cleanIds(arr(j.journal).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")&&str(x.body))
+  .map(x=>({id:str(x.id,64),date:x.date,mood:str(x.mood,30),body:str(x.body,20000)})));
+ o.bookmarks=cleanIds(arr(j.bookmarks).filter(x=>x&&str(x.title)&&/^https?:\/\//i.test(x.url||""))
+  .map(x=>({id:str(x.id,64),title:str(x.title,300),url:str(x.url,2000),tags:str(x.tags,200)})));
+ o.rates=(j.rates&&typeof j.rates==="object"&&!Array.isArray(j.rates))?
+  Object.fromEntries(Object.entries(j.rates).filter(([k,v])=>/^[A-Z]{3}$/.test(k)&&isFinite(+v)&&+v>0).slice(0,30).map(([k,v])=>[k,+v])):null;
  o.cur=str(j.cur,4)||"$";
  o.focusMin=Math.min(1e7,Math.max(0,+j.focusMin||0));
  o.theme=["dark","light","amber","violet"].includes(j.theme)?j.theme:"dark";
  return o;
 }
 function applyImport(j){const o=sanitizeImport(j);Object.assign(S,o);applyTheme();save();render();
- out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks, "+S.notes.length+" notes, "+S.cards.length+" cards, "+S.expenses.length+" expenses. Ctrl+Z undoes this import.")}
+ renderConvOptions();out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks, "+S.notes.length+" notes, "+S.cards.length+" cards, "+S.journal.length+" journal entries, "+S.bookmarks.length+" bookmarks. Ctrl+Z undoes this import.")}
 const b64=b=>{const u=new Uint8Array(b);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pass,salt){
@@ -662,10 +767,10 @@ async function encryptBackup(pass){
  if(!crypto.subtle)throw new Error("WebCrypto needs a secure context (https or file:// in most browsers)");
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await deriveKey(pass,salt);
- const plain=JSON.stringify({app:"edith-os",v:3,exported:new Date().toISOString(),
-  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,cur:S.cur});
+ const plain=JSON.stringify({app:"edith-os",v:4,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,rates:S.rates,cur:S.cur});
  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(plain));
- return {app:"edith-os",v:3,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
+ return {app:"edith-os",v:4,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
   salt:b64(salt),iv:b64(iv),data:b64(ct)};
 }
 async function decryptBackup(j,pass){
@@ -687,6 +792,8 @@ function globalSearch(q){
  for(const e of S.events)if(hit(e.title)||hit(e.date))res.push({type:"Event",text:e.date+" "+e.title});
  for(const c of S.cards)if(hit(c.front)||hit(c.back)||hit(c.deck))res.push({type:"Card",text:(c.deck?"["+c.deck+"] ":"")+c.front+" → "+c.back});
  for(const x of S.expenses)if(hit(x.cat)||hit(x.note))res.push({type:"Expense",text:x.date+" "+money(x.amt)+" "+x.cat+(x.note?" · "+x.note:"")});
+ for(const x of S.journal)if(hit(x.body)||hit(x.date))res.push({type:"Journal",text:x.date+" — "+x.body.slice(0,120)});
+ for(const b of S.bookmarks)if(hit(b.title)||hit(b.url)||hit(b.tags))res.push({type:"Bookmark",text:b.title+" — "+b.url});
  return res.slice(0,100);
 }
 function renderGlobal(){
@@ -806,8 +913,8 @@ $("apiSave").onclick=()=>{const url=$("apiUrl").value.trim();
 $("exportBtn").onclick=exportData;
 $("importBtn").onclick=()=>$("importFile").click();
 $("wipeBtn").onclick=()=>{if(confirm("Wipe ALL E.D.I.T.H OS data in this browser? Export first if unsure.")){
- for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme","cards","expenses","lastExport","fontScale","cur"])localStorage.removeItem("edithos:"+k);
- undoStack.push(snap());S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark",cards:[],expenses:[],lastExport:0,fontScale:100,cur:"$"};applyFont();lastSnap=snap();applyTheme();render();out("Wiped. Ctrl+Z restores this session only — export first next time.");return;out("Wiped clean. Fresh OS.")}};
+ for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme","cards","expenses","journal","bookmarks","rates","lastExport","fontScale","cur"])localStorage.removeItem("edithos:"+k);
+ undoStack.push(snap());S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark",cards:[],expenses:[],journal:[],bookmarks:[],rates:null,lastExport:0,fontScale:100,cur:"$"};renderConvOptions();applyFont();lastSnap=snap();applyTheme();render();out("Wiped. Ctrl+Z restores this session only — export first next time.");return;out("Wiped clean. Fresh OS.")}};
 $("noteBtn").onclick=()=>{addNote($("noteTitle").value.trim(),$("noteBody").value.trim());$("noteTitle").value="";$("noteBody").value="";toast("Note saved")};
 $("noteQ").oninput=debounce(renderNotes,150);
 $("evBtn").onclick=()=>{addEvent($("evDate").value,$("evTitle").value.trim());$("evTitle").value=""};
@@ -874,6 +981,150 @@ document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}
  if(e.key==="/"&&!typing){e.preventDefault();$("gq").focus()}
  if(e.key==="Escape"&&typing)document.activeElement.blur()});
+
+/* ---------- v4: journal, bookmarks, regex, diff, cron, converter ---------- */
+const JOURNAL_PROMPTS=["What is one thing that went right today, and why?","What did you avoid today? What is the smallest next step?",
+ "Who helped you recently? Have you thanked them?","What would make tomorrow a win, in one line?",
+ "What are you carrying that you can put down?","What did you learn today that yesterday-you did not know?",
+ "Where did your time actually go today?","What is one small thing you can finish in 10 minutes?"];
+function journalStreak(){const days=new Set(S.journal.map(x=>x.date));let n=0;const d=new Date();
+ if(!days.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
+ while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+function addJournal(date,mood,body){body=String(body||"").trim();if(!body)return false;
+ date=/^\d{4}-\d{2}-\d{2}$/.test(date||"")?date:new Date().toISOString().slice(0,10);
+ const ex=S.journal.find(x=>x.date===date);
+ if(ex){ex.body=body.slice(0,20000);if(mood)ex.mood=mood}
+ else S.journal.unshift({id:uid(),date,mood:String(mood||"").slice(0,30),body:body.slice(0,20000)});
+ S.journal.sort((a,b)=>b.date.localeCompare(a.date));save();render();return true}
+function renderJournal(){const q=($("journalQ")?$("journalQ").value:"").toLowerCase();
+ $("journalStreak").textContent=journalStreak()+"-day streak · "+S.journal.length+" entries";
+ $("journalList").innerHTML=S.journal.filter(x=>(x.date+" "+x.body).toLowerCase().includes(q)).slice(0,30)
+  .map(x=>`<div class="note"><div class="row"><b class="grow">${esc(x.date)}${x.mood?" · "+esc(x.mood):""}</b>
+  <button class="x" aria-label="Delete journal entry" data-jx="${x.id}">×</button></div>
+  <div style="white-space:pre-wrap">${esc(x.body)}</div></div>`).join("")||'<p class="mut">No entries yet. Today counts.</p>';
+ document.querySelectorAll("[data-jx]").forEach(b=>b.onclick=()=>{S.journal=S.journal.filter(x=>x.id!==b.dataset.jx);save();render()})}
+function addBookmark(title,url,tags){title=String(title||"").trim();url=String(url||"").trim();
+ if(!title||!url)return "Bookmark needs a title and a URL.";
+ if(/^[a-z][a-z0-9+.-]*:/i.test(url)&&!/^https?:\/\//i.test(url))return "Only http/https bookmarks are accepted.";
+ if(!/^https?:\/\//i.test(url))url="https://"+url;
+ let u;try{u=new URL(url)}catch(e){return "That URL does not parse: "+url}
+ if(!/^https?:$/.test(u.protocol))return "Only http/https bookmarks are accepted.";
+ if(S.bookmarks.some(b=>b.url===u.href))return "Already bookmarked: "+u.href;
+ S.bookmarks.unshift({id:uid(),title:title.slice(0,300),url:u.href,tags:String(tags||"").trim().slice(0,200)});
+ save();render();return ""}
+function renderBookmarks(){const q=($("bmQ")?$("bmQ").value:"").toLowerCase();
+ $("bmList").innerHTML=S.bookmarks.filter(b=>(b.title+" "+b.url+" "+b.tags).toLowerCase().includes(q)).slice(0,100)
+  .map(b=>`<li><span class="grow"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--acc)">${esc(b.title)}</a>
+  <br><small class="mut">${esc(b.url)}${b.tags?" · "+esc(b.tags):""}</small></span>
+  <button class="x" aria-label="Delete bookmark" data-bx="${b.id}">×</button></li>`).join("")
+  ||'<li class="mut">No bookmarks yet.</li>';
+ document.querySelectorAll("[data-bx]").forEach(b=>b.onclick=()=>{S.bookmarks=S.bookmarks.filter(x=>x.id!==b.dataset.bx);save();render()})}
+function regexText(pat,flags,text){
+ pat=String(pat||"").slice(0,500);text=String(text||"").slice(0,10000);
+ flags=[...new Set(String(flags||"").replace(/[^gimsuy]/g,""))].join("");
+ if(!pat)throw new Error("empty pattern");
+ if(/(\([^)]*[+*][^)]*\))[+*]/.test(pat))throw new Error("pattern looks like nested quantifiers (catastrophic backtracking risk) — simplify it");
+ const re=new RegExp(pat,flags.includes("g")?flags:flags+"g");
+ const ms=[...text.matchAll(re)].slice(0,100);
+ if(!ms.length)return "No matches for /"+pat+"/"+flags;
+ return ms.length+" match"+(ms.length===1?"":"es")+" for /"+pat+"/"+flags+":\n"+
+  ms.map((m,i)=>(i+1)+". "+JSON.stringify(m[0])+" @"+m.index+
+   (m.length>1?"  groups: "+m.slice(1).map(g=>JSON.stringify(g??null)).join(", "):"")).join("\n");
+}
+function diffLines(a,b){
+ const A=String(a||"").split("\n").slice(0,400),B=String(b||"").split("\n").slice(0,400);
+ const dp=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+ for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)
+  dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const out=[];let i=0,j=0,add=0,del=0;
+ while(i<A.length&&j<B.length){
+  if(A[i]===B[j]){out.push({t:" ",s:A[i]});i++;j++}
+  else if(dp[i+1][j]>=dp[i][j+1]){out.push({t:"-",s:A[i]});i++;del++}
+  else{out.push({t:"+",s:B[j]});j++;add++}}
+ while(i<A.length){out.push({t:"-",s:A[i++]});del++}
+ while(j<B.length){out.push({t:"+",s:B[j++]});add++}
+ return {lines:out,add,del};
+}
+const CRON_MONTHS={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const CRON_DOW={SUN:0,MON:1,TUE:2,WED:3,THU:4,FRI:5,SAT:6};
+function cronField(f,min,max,names){
+ const vals=new Set();
+ for(const part of f.split(",")){
+  const m=part.match(/^(\*|\w+)(?:-(\w+))?(?:\/(\d+))?$/);
+  if(!m)throw new Error("bad cron field: "+part);
+  const num=x=>{const v=names&&names[x.toUpperCase()]!==undefined?names[x.toUpperCase()]:+x;
+   if(!isFinite(v)||v<min||v>max)throw new Error("cron value out of range "+min+"-"+max+": "+x);return v};
+  let lo=m[1]==="*"?min:num(m[1]),hi=m[2]!==undefined?num(m[2]):(m[1]==="*"?max:lo);
+  const step=m[3]?+m[3]:1;if(step<1)throw new Error("cron step must be >= 1");
+  if(hi<lo)throw new Error("cron range reversed: "+part);
+  for(let v=lo;v<=hi;v+=step)vals.add(max===7&&v===7?0:v);
+ }
+ return vals;
+}
+function parseCron(expr){
+ const f=String(expr||"").trim().split(/\s+/);
+ if(f.length!==5)throw new Error("cron needs 5 fields: minute hour day-of-month month day-of-week");
+ return {f,min:cronField(f[0],0,59),hr:cronField(f[1],0,23),dom:cronField(f[2],1,31),
+  mon:cronField(f[3],1,12,CRON_MONTHS),dow:cronField(f[4],0,7,CRON_DOW)};
+}
+function cronNext(c,from,count){
+ const res=[],d=new Date(from);d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);
+ const domR=c.f[2]!=="*",dowR=c.f[4]!=="*";
+ for(let i=0;i<527040&&res.length<count;i++){
+  const dayOk=domR&&dowR?(c.dom.has(d.getDate())||c.dow.has(d.getDay()))
+   :(!domR||c.dom.has(d.getDate()))&&(!dowR||c.dow.has(d.getDay()));
+  if(c.min.has(d.getMinutes())&&c.hr.has(d.getHours())&&c.mon.has(d.getMonth()+1)&&dayOk)res.push(new Date(d));
+  d.setMinutes(d.getMinutes()+1);
+ }
+ return res;
+}
+function cronText(expr){
+ const c=parseCron(expr),f=c.f;
+ const every=(v,unit)=>v==="*"?"every "+unit:v.startsWith("*/")?"every "+v.slice(2)+" "+unit+"s":unit+" "+v;
+ const next=cronNext(c,new Date(),3);
+ return "Cron "+f.join(" ")+"\nRuns: "+every(f[0],"minute")+", "+every(f[1],"hour")+
+  ", day-of-month "+f[2]+", month "+f[3]+", day-of-week "+f[4]+
+  ((f[2]!=="*"&&f[4]!=="*")?" (day fields combine with OR, standard cron)":"")+
+  "\nNext runs (local time):\n"+(next.length?next.map(d=>"• "+d.toLocaleString()).join("\n"):"none in the next year — check the date fields");
+}
+function renderConvOptions(){
+ const units=[...new Set(UNIT_GROUPS.flat())],cur=Object.keys(rates());
+ const opts=[...units,...cur].map(u=>`<option value="${u}">${u}</option>`).join("");
+ const keep=($("convFrom").value||"km")+"|"+($("convTo").value||"mile");
+ $("convFrom").innerHTML=opts;$("convTo").innerHTML=opts;
+ $("convFrom").value=keep.split("|")[0];$("convTo").value=keep.split("|")[1];
+ $("rateCode").innerHTML=cur.map(u=>`<option value="${u}">${u}</option>`).join("");
+ $("rateTableVal").textContent=cur.filter(c=>c!=="USD").map(c=>"1 USD = "+rates()[c]+" "+c).join(" · ");
+}
+$("journalBtn").onclick=()=>{if(addJournal($("journalDate").value,$("journalMood").value,$("journalBody").value)){
+ $("journalBody").value="";toast("Journal saved · streak "+journalStreak())}else toast("Write something first")};
+$("promptBtn").onclick=()=>{const p=JOURNAL_PROMPTS[Math.floor(Math.random()*JOURNAL_PROMPTS.length)];
+ $("journalBody").placeholder=p;$("journalBody").focus();toast(p)};
+$("journalQ").oninput=debounce(renderJournal,150);
+$("bmBtn").onclick=()=>{const r=addBookmark($("bmTitle").value,$("bmUrl").value,$("bmTags").value);
+ if(r)toast(r);else{$("bmTitle").value="";$("bmUrl").value="";$("bmTags").value="";toast("Bookmarked")}};
+$("bmQ").oninput=debounce(renderBookmarks,150);
+$("rxBtn").onclick=()=>{try{$("rxOut").textContent=regexText($("rxPat").value,$("rxFlags").value,$("rxText").value)}
+ catch(e){$("rxOut").textContent="Regex error: "+e.message}};
+$("diffBtn").onclick=()=>{const d=diffLines($("diffA").value,$("diffB").value);
+ $("diffOut").innerHTML="<b>+"+d.add+" added · −"+d.del+" removed</b>\n"+
+  d.lines.map(l=>`<span class="${l.t==="+"?"dadd":l.t==="-"?"ddel":""}">${l.t} ${esc(l.s)}</span>`).join("\n")};
+$("cronBtn").onclick=()=>{try{$("cronOut").textContent=cronText($("cronIn").value)}
+ catch(e){$("cronOut").textContent="Cron error: "+e.message}};
+document.querySelectorAll("[data-cron]").forEach(b=>b.onclick=()=>{$("cronIn").value=b.dataset.cron;$("cronBtn").click()});
+$("convBtn").onclick=()=>{try{const v=parseFloat($("convAmt").value);
+ if(!isFinite(v))throw new Error("enter an amount");
+ const r=convertVal(v,$("convFrom").value,$("convTo").value);
+ $("convOut").textContent=v+" "+$("convFrom").value+" = "+(Math.round(r.val*1e6)/1e6)+" "+$("convTo").value+(r.note?"\n("+r.note+")":"")}
+ catch(e){$("convOut").textContent="Convert error: "+e.message}};
+$("rateBtn").onclick=()=>{const code=$("rateCode").value,v=parseFloat($("rateVal").value);
+ if(code==="USD")return toast("USD is the base (1) — edit another currency");
+ if(!isFinite(v)||v<=0)return toast("Rate must be a positive number");
+ S.rates=Object.assign({},S.rates||{},{[code]:v});save();renderConvOptions();
+ toast("Saved: 1 USD = "+v+" "+code+" (your offline reference)")};
+$("journalDate").value=new Date().toISOString().slice(0,10);
+renderConvOptions();
+
 applyTheme();
 function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  $("netPill").textContent=navigator.onLine?"online · offline core ready":"offline · core running";
