@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E.D.I.T.H OS — Offline Command Center</title>
+<meta name="description" content="Single-file offline command center: agents, memory, tasks, focus, tools and voice. Your data stays in your browser.">
+<style>
+:root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(12,15,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.14em}.logo b{color:var(--acc)}
+.pill{border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mut);font-size:12px}
+.pill.on{color:var(--acc);border-color:var(--acc)}
+main{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}
+@media(max-width:820px){.span8,.span4,.span6{grid-column:span 12}}
+h2{margin:0 0 10px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.big{font-size:34px;font-weight:800;line-height:1.1}.mut{color:var(--mut)}
+input,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;width:100%;font:inherit}
+textarea{min-height:84px;resize:vertical}input:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+button{background:var(--acc);color:#04241a;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}button.warn{background:var(--acc2);color:#2a1a00}
+button:active{transform:scale(.98)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.row>.fix{flex:0 0 auto}
+#cmd{font-size:17px;padding:14px}
+#out{white-space:pre-wrap;word-break:break-word;background:#0a0d0c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:120px;max-height:420px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.agent,.tool{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--panel2)}
+.agent:hover,.tool:hover{border-color:var(--acc)}.agent.sel,.tool.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.agent b,.tool b{display:block}.agent span,.tool span{color:var(--mut);font-size:13px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}li .grow{flex:1}.done{text-decoration:line-through;color:var(--mut)}
+.x{background:transparent;color:var(--bad);padding:2px 8px;border:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:12px}
+footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+</style></head><body>
+<header><div class="logo">E.D.I.T.H <b>OS</b></div>
+<span class="pill on" id="netPill">offline core ready</span>
+<span class="pill" id="clock">--:--</span>
+<span class="pill">data stays in this browser</span>
+<span style="flex:1"></span>
+<button class="ghost fix" id="voiceBtn">🎙 Voice</button>
+<button class="ghost fix" id="speakBtn">🔊 Speak: off</button></header>
+<main>
+<section class="card span12"><h2>Command — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
+<div class="row"><input id="cmd" placeholder="Try: remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
+<button class="fix" id="runBtn">Run</button></div>
+<p class="mut" style="margin:8px 0 0">Commands: <b>remember / recall / forget · task / done / tasks · calc · focus · habit · goal · password · uuid · hash · json · words · convert · agent &lt;name&gt; &lt;job&gt; · export · help</b></p>
+<div id="out" style="margin-top:12px">E.D.I.T.H OS ready. Offline core works with no account and no server.
+Pick an agent below, give it a job, or type help.</div></section>
+
+<section class="card span8"><h2>Agents — pick one, give a job</h2>
+<div class="grid" id="agents"></div>
+<div class="row" style="margin-top:12px"><input id="job" placeholder="Job for selected agent…"><button class="fix" id="agentBtn">Deploy agent</button></div>
+<p class="mut">Offline: agent returns a structured brief + checklist instantly. Online (optional): add your own API key in Settings and the same agent answers with a real model. Key stays in this browser except to the endpoint you set.</p></section>
+
+<section class="card span4"><h2>Today</h2>
+<div class="big" id="focusBig">25:00</div><p class="mut" id="focusLbl">Focus timer</p>
+<div class="row"><button id="focusBtn">Start focus</button><button class="ghost" id="focusReset">Reset</button></div>
+<div style="margin-top:12px">
+<div class="stat"><span>Open tasks</span><b id="stTasks">0</b></div>
+<div class="stat"><span>Memories</span><b id="stMem">0</b></div>
+<div class="stat"><span>Best habit streak</span><b id="stHabit">0</b></div>
+<div class="stat"><span>Focus minutes logged</span><b id="stFocus">0</b></div></div></section>
+
+<section class="card span6"><h2>Tasks</h2>
+<div class="row"><input id="taskIn" placeholder="New task…"><button class="fix" id="taskBtn">Add</button></div>
+<ul id="taskList"></ul></section>
+
+<section class="card span6"><h2>Memory vault</h2>
+<div class="row"><input id="memIn" placeholder="Remember something…"><button class="fix" id="memBtn">Save</button></div>
+<input id="memQ" placeholder="Search memory…" style="margin-top:8px">
+<ul id="memList"></ul></section>
+
+<section class="card span6"><h2>Tools</h2><div class="grid" id="tools"></div>
+<textarea id="toolIn" placeholder="Paste text for the selected tool…" style="margin-top:12px"></textarea>
+<div class="row" style="margin-top:8px"><button id="toolBtn">Run tool</button><button class="ghost" id="copyBtn">Copy output</button></div></section>
+
+<section class="card span6"><h2>Habits &amp; goals</h2>
+<div class="row"><input id="habitIn" placeholder="Habit name…"><button class="fix" id="habitBtn">Add habit</button></div>
+<ul id="habitList"></ul>
+<div class="row" style="margin-top:10px"><input id="goalIn" placeholder="Goal…"><button class="fix" id="goalBtn">Add goal</button></div>
+<ul id="goalList"></ul></section>
+
+<section class="card span12"><h2>Settings — optional online brain + your data</h2>
+<div class="row">
+<input id="apiUrl" placeholder="API endpoint (OpenAI-compatible)">
+<input id="apiModel" placeholder="Model name">
+<input id="apiKey" type="password" placeholder="Your API key (only in this browser)">
+<button class="fix" id="apiSave">Save</button></div>
+<div class="row" style="margin-top:10px">
+<button class="ghost" id="exportBtn">Export all data (JSON)</button>
+<button class="ghost" id="importBtn">Import data</button>
+<input type="file" id="importFile" accept=".json" hidden>
+<button class="warn" id="wipeBtn">Wipe everything</button></div>
+<p class="mut">No account. No tracking. No server. Export regularly — clearing browser data clears E.D.I.T.H OS.</p></section>
+</main>
+<footer>E.D.I.T.H OS · single file · works offline · even dead, I'm the hero</footer>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("edithos:"+k);return v?JSON.parse(v):d}catch(e){return d}},
+set(k,v){try{localStorage.setItem("edithos:"+k,JSON.stringify(v))}catch(e){}}};
+let S={tasks:store.get("tasks",[]),mem:store.get("mem",[]),habits:store.get("habits",[]),
+goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api",{}),speak:store.get("speak",false)};
+const save=()=>{for(const k of["tasks","mem","habits","goals","focusMin","api","speak"])store.set(k,S[k])};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function out(m){$("out").textContent=m;if(S.speak)say(m.slice(0,600))}
+
+/* ---------- Agents ---------- */
+const AGENTS=[
+{id:"mentor",name:"🧭 Mentor",desc:"Teach plainly, step by step",sys:"You are a mentor. Teach plainly step by step, end with one check question.",
+ steps:["State the goal in one line","Break it into 3 small steps","Do step 1 now, today","Check: can you explain it back?"]},
+{id:"builder",name:"🛠 Builder",desc:"Ship the smallest working thing",sys:"You are a builder. Smallest complete change first, reuse before writing, name what to skip.",
+ steps:["Define done in one line","Smallest version that works","Build it, test it","Ship, then improve"]},
+{id:"guard",name:"🛡 Guard",desc:"Money, scams, bad deals",sys:"You are a guard. Check for fees first, urgency, secrecy, too-good returns. Plain verdict first.",
+ steps:["Who gets paid, how much, when?","Any fee before delivery? Red flag","Verify from an independent source","Sleep on it before paying"]},
+{id:"writer",name:"✍ Writer",desc:"Drafts that sound human",sys:"You are a writer. Short, clear, human. Give one strong draft, not five weak ones.",
+ steps:["Hook in first line","One idea per paragraph","Cut every weak word","End with one clear action"]},
+{id:"analyst",name:"📊 Analyst",desc:"Numbers over feelings",sys:"You are an analyst. Show numbers, assumptions, and the decision they support.",
+ steps:["List known numbers","Name unknown numbers","Best / worst / likely case","Decide by calculation"]},
+{id:"planner",name:"🗓 Planner",desc:"Turn chaos into a day plan",sys:"You are a planner. Prioritise by deadline and impact, protect rest.",
+ steps:["Top 3 outcomes today","Time-block them","One buffer block","Review tonight, 5 minutes"]}];
+let selAgent="mentor";
+function renderAgents(){$("agents").innerHTML=AGENTS.map(a=>
+`<div class="agent ${a.id===selAgent?"sel":""}" data-a="${a.id}"><b>${a.name}</b><span>${a.desc}</span></div>`).join("");
+document.querySelectorAll(".agent").forEach(el=>el.onclick=()=>{selAgent=el.dataset.a;renderAgents();$("job").focus()})}
+async function deployAgent(job){
+ const a=AGENTS.find(x=>x.id===selAgent)||AGENTS[0];
+ if(!job)return out("Give "+a.name+" a job first.");
+ if(S.api&&S.api.url&&S.api.key&&S.api.model){
+  out(a.name+" thinking…");
+  try{
+   const r=await fetch(S.api.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.api.key},
+    body:JSON.stringify({model:S.api.model,messages:[{role:"system",content:"You are E.D.I.T.H OS. "+a.sys},{role:"user",content:job}]})});
+   const j=await r.json();
+   const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+   return out(txt?("["+a.name+"]\n"+txt):("API error: "+JSON.stringify(j).slice(0,300)));
+  }catch(e){return out("Online brain unreachable ("+e.message+"). Offline brief:\n"+offlineBrief(a,job))}
+ }
+ out(offlineBrief(a,job));
+}
+function offlineBrief(a,job){
+ return "["+a.name+" — offline brief]\nJob: "+job+"\n\nPlan:\n"+
+ a.steps.map((s,i)=>(i+1)+". "+s).join("\n")+
+ "\n\nFirst move (next 10 minutes): "+a.steps[0]+
+ "\nAdd your own API key in Settings for full model answers. Offline briefs never invent facts.";
+}
+
+/* ---------- Safe calculator (no eval) ---------- */
+function calc(expr){
+ let e=String(expr).toLowerCase().replace(/,/g,"").trim();
+ const pct=e.match(/^([\d.]+)\s*%\s*of\s*([\d.]+)$/);
+ if(pct)return (+pct[1]/100*+pct[2]);
+ e=e.replace(/%/g,"/100").replace(/\^/g,"**");
+ if(!/^[\d+\-*/().\s*]+$/.test(e))throw new Error("numbers and + - * / ( ) % only");
+ let i=0;const peek=()=>e[i],eat=c=>{if(e[i]===c){i++;return true}return false};
+ function parseExpr(){let v=parseTerm();for(;;){if(eat("+"))v+=parseTerm();else if(eat("-"))v-=parseTerm();else return v}}
+ function parseTerm(){let v=parsePow();for(;;){if(eat("*")){if(eat("*")){i-=2;return v}v*=parsePow()}else if(eat("/"))v/=parsePow();else return v}}
+ function parsePow(){let v=parseAtom();if(e[i]==="*"&&e[i+1]==="*"){i+=2;v=Math.pow(v,parsePow())}return v}
+ function parseAtom(){while(e[i]===" ")i++;
+  if(eat("(")){const v=parseExpr();while(e[i]===" ")i++;if(!eat(")"))throw new Error("missing )");return v}
+  if(eat("-"))return -parseAtom();if(eat("+"))return parseAtom();
+  const m=e.slice(i).match(/^\d*\.?\d+/);if(!m)throw new Error("bad number at: "+e.slice(i));
+  i+=m[0].length;return +m[0]}
+ const v=parseExpr();while(e[i]===" ")i++;
+ if(i<e.length)throw new Error("could not read: "+e.slice(i));
+ if(!isFinite(v))throw new Error("not a finite number");
+ return Math.round(v*1e10)/1e10;
+}
+function convert(q){
+ const m=String(q).toLowerCase().match(/^([\d.]+)\s*([a-z]+)\s+(?:to|in)\s+([a-z]+)$/);
+ if(!m)throw new Error("try: convert 5 km to mile");
+ const v=+m[1],a=m[2],b=m[3];
+ const U={km:1000,m:1,cm:.01,mm:.001,mile:1609.344,mi:1609.344,ft:0.3048,inch:0.0254,in:0.0254,
+  kg:1,g:.001,lb:0.453592,oz:0.0283495,l:1,ml:.001,gal:3.78541};
+ if(a==="c"&&b==="f")return v*9/5+32+" °F";
+ if(a==="f"&&b==="c")return (v-32)*5/9+" °C";
+ if(!(a in U)||!(b in U))throw new Error("units: km m cm mm mile ft inch kg g lb oz l ml gal c f");
+ return (Math.round(v*U[a]/U[b]*1e6)/1e6)+" "+b;
+}
+function genPassword(n){n=Math.min(64,Math.max(8,n||20));
+ const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*";
+ const buf=new Uint32Array(n);crypto.getRandomValues(buf);
+ return [...buf].map(x=>cs[x%cs.length]).join("")}
+async function sha256(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+ return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+
+/* ---------- Lists ---------- */
+function render(){
+ $("taskList").innerHTML=S.tasks.map(t=>`<li><input type="checkbox" style="width:auto" data-t="${t.id}" ${t.done?"checked":""}>
+ <span class="grow ${t.done?"done":""}">${esc(t.text)}</span><button class="x" data-tx="${t.id}">×</button></li>`).join("")||'<li class="mut">No tasks. Add one above.</li>';
+ $("memList").innerHTML=S.mem.filter(m=>m.text.toLowerCase().includes(($("memQ").value||"").toLowerCase()))
+  .slice().reverse().map(m=>`<li><span class="grow">${esc(m.text)}<br><small class="mut">${esc(m.when)}</small></span>
+  <button class="x" data-mx="${m.id}">×</button></li>`).join("")||'<li class="mut">Memory empty.</li>';
+ const today=new Date().toDateString();
+ $("habitList").innerHTML=S.habits.map(h=>`<li><span class="grow">${esc(h.name)} — streak <b>${h.streak}</b></span>
+  <button class="ghost fix" data-h="${h.id}" ${h.last===today?"disabled":""}>${h.last===today?"Done today ✓":"Mark today"}</button>
+  <button class="x" data-hx="${h.id}">×</button></li>`).join("")||'<li class="mut">No habits yet.</li>';
+ $("goalList").innerHTML=S.goals.map(g=>`<li><span class="grow">🎯 ${esc(g.text)}</span><button class="x" data-gx="${g.id}">×</button></li>`).join("");
+ $("stTasks").textContent=S.tasks.filter(t=>!t.done).length;
+ $("stMem").textContent=S.mem.length;
+ $("stHabit").textContent=S.habits.reduce((a,h)=>Math.max(a,h.streak),0);
+ $("stFocus").textContent=S.focusMin;
+ $("speakBtn").textContent="🔊 Speak: "+(S.speak?"on":"off");
+ document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{const t=S.tasks.find(x=>x.id===c.dataset.t);t.done=c.checked;save();render()});
+ const del=(attr,key)=>document.querySelectorAll("["+attr+"]").forEach(b=>b.onclick=()=>{
+   S[key]=S[key].filter(x=>x.id!==b.dataset[attr.slice(5)]);save();render()});
+ del("data-tx","tasks");del("data-mx","mem");del("data-hx","habits");del("data-gx","goals");
+ document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{
+  const h=S.habits.find(x=>x.id===b.dataset.h);
+  const y=new Date(Date.now()-864e5).toDateString();
+  h.streak=(h.last===y)?h.streak+1:1;h.last=today;save();render();toast(h.name+" streak "+h.streak)});
+}
+const addTask=t=>{if(t){S.tasks.push({id:uid(),text:t,done:false});save();render()}};
+const addMem=t=>{if(t){S.mem.push({id:uid(),text:t,when:new Date().toLocaleString()});save();render()}};
+const addHabit=t=>{if(t){S.habits.push({id:uid(),name:t,streak:0,last:""});save();render()}};
+const addGoal=t=>{if(t){S.goals.push({id:uid(),text:t});save();render()}};
+
+/* ---------- Tools ---------- */
+const TOOLS=[
+{id:"words",name:"📝 Word count",desc:"words · chars · reading time",run:t=>{
+ const w=t.trim()?t.trim().split(/\s+/).length:0;
+ return w+" words · "+t.length+" chars · ~"+Math.max(1,Math.round(w/200))+" min read"}},
+{id:"json",name:"🧩 JSON",desc:"validate + pretty-print",run:t=>JSON.stringify(JSON.parse(t),null,2)},
+{id:"b64e",name:"🔐 Base64 encode",desc:"text → base64",run:t=>btoa(unescape(encodeURIComponent(t)))},
+{id:"b64d",name:"🔓 Base64 decode",desc:"base64 → text",run:t=>decodeURIComponent(escape(atob(t.trim())))},
+{id:"hash",name:"#️⃣ SHA-256",desc:"fingerprint any text",run:async t=>await sha256(t)},
+{id:"pass",name:"🔑 Password",desc:"strong, generated locally",run:()=>genPassword(20)},
+{id:"uuid",name:"🆔 UUID",desc:"unique id",run:()=>crypto.randomUUID?crypto.randomUUID():uid()+"-"+uid()},
+{id:"case",name:"🔠 Title Case",desc:"fix capitalisation",run:t=>t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())},
+{id:"slug",name:"🔗 Slug",desc:"url-safe text",run:t=>t.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")},
+{id:"dedupe",name:"🧹 Dedupe lines",desc:"remove duplicate lines",run:t=>[...new Set(t.split("\n"))].join("\n")}];
+let selTool="words";
+function renderTools(){$("tools").innerHTML=TOOLS.map(t=>
+`<div class="tool ${t.id===selTool?"sel":""}" data-tool="${t.id}"><b>${t.name}</b><span>${t.desc}</span></div>`).join("");
+document.querySelectorAll("[data-tool]").forEach(el=>el.onclick=()=>{selTool=el.dataset.tool;renderTools()})}
+async function runTool(){const t=TOOLS.find(x=>x.id===selTool);
+ try{out("["+t.name+"]\n"+await t.run($("toolIn").value))}catch(e){out("Tool error: "+e.message)}}
+
+/* ---------- Focus ---------- */
+let focusLeft=25*60,focusTimer=null,focusTotal=25;
+function showFocus(){$("focusBig").textContent=
+ String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0")}
+function startFocus(min){if(min){focusTotal=min;focusLeft=min*60}
+ clearInterval(focusTimer);$("focusBtn").textContent="Pause";
+ focusTimer=setInterval(()=>{focusLeft--;showFocus();
+  if(focusLeft<=0){clearInterval(focusTimer);focusTimer=null;$("focusBtn").textContent="Start focus";
+   S.focusMin+=focusTotal;save();render();out("Focus complete. "+focusTotal+" minutes logged. Rest 5.");beep()}},1000);showFocus()}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();
+ const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+ o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+
+/* ---------- Command parser ---------- */
+const HELP=`E.D.I.T.H OS commands
+remember <text>        save to memory vault
+recall <word>          search memory
+forget <word>          delete matching memories
+task <text>            add task        tasks = list open
+done <word>            complete matching task
+calc <expr>            calc 18% of 45000 · calc (1200+300)/5
+convert 5 km to mile   units + temperature
+focus <minutes>        start focus timer
+habit <name>           add habit       goal <text> = add goal
+agent <name> <job>     mentor builder guard writer analyst planner
+password · uuid · hash <text> · json <text> · words <text>
+export                 download all your data
+help                   this list`;
+async function runCmd(raw){
+ const s=(raw||"").trim();if(!s)return;
+ const sp=s.indexOf(" "),verb=(sp<0?s:s.slice(0,sp)).toLowerCase(),rest=sp<0?"":s.slice(sp+1).trim();
+ try{
+  switch(verb){
+   case "help":return out(HELP);
+   case "remember":case "note":addMem(rest);return out("Saved to memory: "+rest);
+   case "recall":case "search":{const hits=S.mem.filter(m=>m.text.toLowerCase().includes(rest.toLowerCase()));
+    return out(hits.length?hits.map(m=>"• "+m.text+" ("+m.when+")").join("\n"):"Nothing in memory for: "+rest)}
+   case "forget":{const n=S.mem.length;S.mem=S.mem.filter(m=>!m.text.toLowerCase().includes(rest.toLowerCase()));
+    save();render();return out("Forgot "+(n-S.mem.length)+" memor"+(n-S.mem.length===1?"y":"ies")+".")}
+   case "task":addTask(rest);return out("Task added: "+rest);
+   case "tasks":{const o=S.tasks.filter(t=>!t.done);
+    return out(o.length?o.map((t,i)=>(i+1)+". "+t.text).join("\n"):"No open tasks. Clean board.")}
+   case "done":{const t=S.tasks.find(t=>!t.done&&t.text.toLowerCase().includes(rest.toLowerCase()));
+    if(!t)return out("No open task matches: "+rest);t.done=true;save();render();return out("Done ✓ "+t.text)}
+   case "calc":return out(rest+" = "+calc(rest));
+   case "convert":return out(rest+" = "+convert(rest));
+   case "focus":{const m=Math.min(180,Math.max(1,parseInt(rest)||25));startFocus(m);
+    return out("Focus "+m+" minutes. One thing only.")}
+   case "habit":addHabit(rest);return out("Habit added: "+rest+". Mark it daily, streak grows.");
+   case "goal":addGoal(rest);return out("Goal set 🎯 "+rest);
+   case "password":return out("Password (generated locally, save it somewhere safe):\n"+genPassword(parseInt(rest)||20));
+   case "uuid":return out(crypto.randomUUID?crypto.randomUUID():uid());
+   case "hash":return out("SHA-256:\n"+await sha256(rest));
+   case "json":return out(JSON.stringify(JSON.parse(rest),null,2));
+   case "words":{const w=rest.trim()?rest.trim().split(/\s+/).length:0;
+    return out(w+" words · "+rest.length+" chars")}
+   case "agent":{const p=rest.indexOf(" "),name=(p<0?rest:rest.slice(0,p)).toLowerCase();
+    const a=AGENTS.find(x=>x.id===name);if(!a)return out("Agents: "+AGENTS.map(x=>x.id).join(", "));
+    selAgent=a.id;renderAgents();return deployAgent(p<0?"":rest.slice(p+1))}
+   case "export":return exportData();
+   default:
+    if(/^[\d(]/.test(s))return out(s+" = "+calc(s));
+    return deployAgent(s);
+  }
+ }catch(e){out("Error: "+e.message)}
+}
+
+/* ---------- Voice (Web Speech API) ---------- */
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return out("Voice input not supported in this browser. Chrome/Edge support it. Typing works everywhere.");
+ const r=new SR();r.lang=navigator.language||"en-US";r.interimResults=false;
+ $("voiceBtn").textContent="🎙 Listening…";
+ r.onresult=e=>{const t=e.results[0][0].transcript;$("cmd").value=t;runCmd(t)};
+ r.onend=()=>$("voiceBtn").textContent="🎙 Voice";
+ r.onerror=e=>{$("voiceBtn").textContent="🎙 Voice";out("Voice error: "+e.error)};
+ r.start();
+}
+
+/* ---------- Data ---------- */
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"edith-os",v:1,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="edith-os-backup.json";a.click();URL.revokeObjectURL(a.href);
+ out("Exported. Keep that file safe — it is your whole OS brain.");
+}
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{const j=JSON.parse(t);
+  for(const k of["tasks","mem","habits","goals"])if(Array.isArray(j[k]))S[k]=j[k];
+  if(typeof j.focusMin==="number")S.focusMin=j.focusMin;
+  save();render();out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks.")})
+ .catch(err=>out("Import failed: "+err.message))};
+
+/* ---------- Wire up ---------- */
+$("runBtn").onclick=()=>{runCmd($("cmd").value);$("cmd").value=""};
+$("cmd").addEventListener("keydown",e=>{if(e.key==="Enter")$("runBtn").click()});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
+ e.preventDefault();$("cmd").focus();$("cmd").select()}});
+$("agentBtn").onclick=()=>deployAgent($("job").value.trim());
+$("job").addEventListener("keydown",e=>{if(e.key==="Enter")$("agentBtn").click()});
+$("taskBtn").onclick=()=>{addTask($("taskIn").value.trim());$("taskIn").value=""};
+$("memBtn").onclick=()=>{addMem($("memIn").value.trim());$("memIn").value=""};
+$("memQ").oninput=render;
+$("habitBtn").onclick=()=>{addHabit($("habitIn").value.trim());$("habitIn").value=""};
+$("goalBtn").onclick=()=>{addGoal($("goalIn").value.trim());$("goalIn").value=""};
+$("toolBtn").onclick=runTool;
+$("copyBtn").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("out").textContent).then(()=>toast("Copied"));
+$("focusBtn").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTimer=null;$("focusBtn").textContent="Resume"}
+ else startFocus()};
+$("focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=focusTotal*60;
+ $("focusBtn").textContent="Start focus";showFocus()};
+$("voiceBtn").onclick=listen;
+$("speakBtn").onclick=()=>{S.speak=!S.speak;save();render();if(S.speak)say("Voice on. I am E.D.I.T.H OS.")};
+$("apiSave").onclick=()=>{S.api={url:$("apiUrl").value.trim(),model:$("apiModel").value.trim(),key:$("apiKey").value.trim()};
+ save();toast("Settings saved locally");out(S.api.key?"Online brain armed: "+S.api.model+" via your endpoint. Agents now answer with the model.":
+ "Saved. No key = offline briefs only.")};
+$("exportBtn").onclick=exportData;
+$("importBtn").onclick=()=>$("importFile").click();
+$("wipeBtn").onclick=()=>{if(confirm("Wipe ALL E.D.I.T.H OS data in this browser? Export first if unsure.")){
+ for(const k of["tasks","mem","habits","goals","focusMin","api","speak"])localStorage.removeItem("edithos:"+k);
+ S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false};render();out("Wiped clean. Fresh OS.")}};
+function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ $("netPill").textContent=navigator.onLine?"online · offline core ready":"offline · core running";
+ $("netPill").className="pill"+(navigator.onLine?"":" on")}
+setInterval(tick,1000);tick();
+if(S.api){$("apiUrl").value=S.api.url||"";$("apiModel").value=S.api.model||"";$("apiKey").value=S.api.key||""}
+renderAgents();renderTools();render();showFocus();
+</script>
+</body></html>
