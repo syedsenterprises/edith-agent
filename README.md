@@ -102,3 +102,11 @@ MIT. See `LICENSE`.
 - Dev tools, all offline: regex tester (capture groups, nested-quantifier guard), line diff, cron explainer with next 3 runs (`cron 0 9 * * 1-5`)
 - Unit converter (length/mass/volume/area/time/data/speed/temperature) plus currency using **offline reference rates you can edit** — not live market rates, not financial advice
 - Journal, bookmarks and rates included in JSON/encrypted export, CSV export, global search, stats and undo
+
+### v5 additions
+- Finance tracker: income + expenses, monthly net, all-time balance, savings rate (`earn 5000 salary`, `finance`) — generic, no personal defaults, not financial advice
+- Habit heatmap: last 12 weeks from per-habit day history
+- Weekly review generator (`weekly`): focus, tasks, habit check-ins, journal mood, finance, flashcards, upcoming events + reflection prompts; copy or save as note
+- Command palette with fuzzy search (Ctrl+K / Ctrl+Shift+P, arrows + Enter, Esc closes), keyboard-first
+- Interface labels in English / हिन्दी / اردو (RTL) / తెలుగు (`lang en|hi|ur|te`)
+- Income, habit history and language included in JSON/encrypted export, CSV, global search, undo and sanitised import

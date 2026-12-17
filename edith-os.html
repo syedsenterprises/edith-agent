@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="E.D.I.T.H OS">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c0f0e'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='bold' fill='%232ee6a8' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href='data:application/manifest+json,{"name":"E.D.I.T.H OS","short_name":"EDITH OS","description":"Single-file offline command center. Your data stays in your browser.","display":"standalone","background_color":"%230c0f0e","theme_color":"%230c0f0e","start_url":".","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230c0f0e%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2758%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27%232ee6a8%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'>
-<title>E.D.I.T.H OS v4 — Offline Command Center</title>
-<meta name="description" content="Single-file offline command center: agents, memory, tasks, journal, bookmarks, flashcards, focus, dev tools and voice. Your data stays in your browser.">
+<title>E.D.I.T.H OS v5 — Offline Command Center</title>
+<meta name="description" content="Single-file offline command center: agents, memory, tasks, finance, journal, habit heatmap, weekly review, command palette, flashcards, focus, dev tools and voice. Your data stays in your browser.">
 <style>
 :root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -69,15 +69,27 @@ mark{background:var(--acc2);color:#2a1a00;border-radius:3px}
 body[data-theme="light"] .mono{background:#f7f2e2}.dadd{color:var(--acc)}.ddel{color:var(--bad)}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
 .sub{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.heat{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
+.heat i.h1{background:#14532d}.heat i.h2{background:#15803d}.heat i.h3{background:var(--acc)}
+body[data-theme="light"] .heat i.h1{background:#bbf7d0}body[data-theme="light"] .heat i.h2{background:#4ade80}
+#palette{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+#palette[hidden]{display:none}
+.pal-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.pal-box li{cursor:pointer;border-radius:8px;padding:10px}
+.pal-box li.sel{background:var(--panel2);outline:1px solid var(--acc)}
+.pal-box li small{color:var(--mut)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v4</small></div>
+<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v5</small></div>
 <span class="pill on" id="netPill">offline core ready</span>
 <span class="pill" id="clock">--:--</span>
 <span class="pill">data stays in this browser</span>
 <span class="pill" id="backupPill" role="status"></span>
 <span style="flex:1"></span>
+<button type="button" class="ghost fix" id="paletteBtn" aria-label="Open command palette (Ctrl+K)">⌘ Palette</button>
+<select id="langSel" class="fix" title="Language / भाषा / زبان / భాష" aria-label="Interface language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="te">తెలుగు</option></select>
 <select id="themeSel" class="fix" title="Theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="amber">Amber</option><option value="violet">Violet</option></select>
 <button type="button" class="ghost fix" id="fontDown" aria-label="Decrease text size">A−</button>
 <button type="button" class="ghost fix" id="fontUp" aria-label="Increase text size">A+</button>
@@ -86,24 +98,24 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <button class="ghost fix" id="voiceBtn">🎙 Voice</button>
 <button class="ghost fix" id="speakBtn">🔊 Speak: off</button></header>
 <main id="main">
-<section class="card span12"><h2>Command — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
+<section class="card span12"><h2><span data-i18n="command">Command</span> — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
 <div class="row"><input id="cmd" aria-label="Command" placeholder="Try: find exam · remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
-<button class="fix" id="runBtn">Run</button></div>
+<button class="fix" id="runBtn" data-i18n="run">Run</button></div>
 <p class="mut" style="margin:8px 0 0">Commands: <b>remember · note · event 2026-12-21 Stats exam · today · stats · workflow launch &lt;job&gt; · card front | back · review · journal today I shipped · bookmark Docs | https://example.com | ref · cron 0 9 * * 1-5 · regex \d+ in order 42 · spend 250 food lunch · theme amber · task · calc · focus · agent &lt;name&gt; &lt;job&gt; · csv · export · help</b></p>
 <div id="out" style="margin-top:12px" role="status" aria-live="polite" tabindex="0">E.D.I.T.H OS ready. Offline core works with no account and no server.
 Pick an agent below, give it a job, or type help.</div></section>
 
-<section class="card span12" aria-label="Global search"><h2>Global search — notes · tasks · memory · journal · bookmarks · habits · goals · events · flashcards · expenses · <kbd>/</kbd></h2>
+<section class="card span12" aria-label="Global search"><h2><span data-i18n="search">Global search</span> — notes · tasks · memory · journal · bookmarks · habits · goals · events · flashcards · expenses · <kbd>/</kbd></h2>
 <div class="row"><input id="gq" type="search" placeholder="Search everything…" aria-label="Search everything" autocomplete="off">
 <button type="button" class="fix" id="gqBtn">Search</button></div>
 <ul id="gResults" aria-live="polite"></ul></section>
 
-<section class="card span8"><h2>Agents — pick one, give a job</h2>
+<section class="card span8"><h2><span data-i18n="agents">Agents</span> — pick one, give a job</h2>
 <div class="grid" id="agents"></div>
 <div class="row" style="margin-top:12px"><input id="job" aria-label="Job for selected agent" placeholder="Job for selected agent…"><button class="fix" id="agentBtn">Deploy agent</button></div>
 <p class="mut">Offline: agent returns a structured brief + checklist instantly. Online (optional): add your own API key in Settings and the same agent answers with a real model. Key stays in this browser except to the endpoint you set.</p></section>
 
-<section class="card span4"><h2>Today</h2>
+<section class="card span4"><h2 data-i18n="today">Today</h2>
 <div class="big" id="focusBig">25:00</div><p class="mut" id="focusLbl">Focus timer</p>
 <div class="row"><button id="focusBtn">Start focus</button><button class="ghost" id="focusReset">Reset</button></div>
 <div style="margin-top:12px">
@@ -112,46 +124,49 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div class="stat"><span>Best habit streak</span><b id="stHabit">0</b></div>
 <div class="stat"><span>Focus minutes logged</span><b id="stFocus">0</b></div></div></section>
 
-<section class="card span6"><h2>Tasks</h2>
+<section class="card span6"><h2 data-i18n="tasks">Tasks</h2>
 <div class="row"><input id="taskIn" aria-label="New task" placeholder="New task…"><button class="fix" id="taskBtn">Add</button></div>
 <ul id="taskList"></ul></section>
 
-<section class="card span6"><h2>Memory vault</h2>
+<section class="card span6"><h2 data-i18n="memory">Memory vault</h2>
 <div class="row"><input id="memIn" aria-label="Remember something" placeholder="Remember something…"><button class="fix" id="memBtn">Save</button></div>
 <input id="memQ" aria-label="Search memory" placeholder="Search memory…" style="margin-top:8px">
 <ul id="memList"></ul></section>
 
-<section class="card span6"><h2>Tools</h2><div class="grid" id="tools"></div>
+<section class="card span6"><h2 data-i18n="tools">Tools</h2><div class="grid" id="tools"></div>
 <textarea id="toolIn" aria-label="Tool input" placeholder="Paste text for the selected tool…" style="margin-top:12px"></textarea>
 <div class="row" style="margin-top:8px"><button id="toolBtn">Run tool</button><button class="ghost" id="copyBtn">Copy output</button></div></section>
 
-<section class="card span6"><h2>Habits &amp; goals</h2>
+<section class="card span6"><h2 data-i18n="habits">Habits &amp; goals</h2>
 <div class="row"><input id="habitIn" aria-label="Habit name" placeholder="Habit name…"><button class="fix" id="habitBtn">Add habit</button></div>
 <ul id="habitList"></ul>
 <div class="row" style="margin-top:10px"><input id="goalIn" aria-label="Goal" placeholder="Goal…"><button class="fix" id="goalBtn">Add goal</button></div>
-<ul id="goalList"></ul></section>
+<ul id="goalList"></ul>
+<p class="mut" style="margin:12px 0 0">Habit heatmap — last 12 weeks (darker = more habits done that day)</p>
+<div class="heat" id="habitHeat" role="img" aria-label="Habit heatmap, last 12 weeks"></div>
+<p class="mut" id="heatLbl"></p></section>
 
-<section class="card span8"><h2>Notes — markdown supported</h2>
+<section class="card span8"><h2><span data-i18n="notes">Notes</span> — markdown supported</h2>
 <div class="row"><input id="noteTitle" aria-label="Note title" placeholder="Note title…"><button class="fix" id="noteBtn">Save note</button></div>
 <textarea id="noteBody" aria-label="Note body" placeholder="# Heading&#10;Write in **markdown**. Saved locally." style="margin-top:8px"></textarea>
 <input id="noteQ" aria-label="Search notes" placeholder="Search notes…" style="margin-top:8px">
 <div id="noteList" style="margin-top:10px"></div></section>
 
-<section class="card span4"><h2>Calendar</h2>
+<section class="card span4"><h2 data-i18n="calendar">Calendar</h2>
 <div class="row"><button class="ghost fix" id="calPrev">‹</button><b id="calTitle" style="text-align:center;padding-top:10px"></b><button class="ghost fix" id="calNext">›</button></div>
 <div class="cal" id="calGrid" style="margin-top:10px"></div>
 <input type="date" id="evDate" aria-label="Event date" style="margin-top:10px">
 <div class="row" style="margin-top:8px"><input id="evTitle" aria-label="Event title" placeholder="Event title…"><button class="fix" id="evBtn">Add</button></div>
 <ul id="evList"></ul></section>
 
-<section class="card span6"><h2>Pomodoro &amp; progress charts</h2>
+<section class="card span6"><h2 data-i18n="focus">Pomodoro &amp; progress charts</h2>
 <div class="stat"><span>Focus sessions</span><b id="stSessions">0</b></div>
 <div class="stat"><span>Focus today (min)</span><b id="stToday">0</b></div>
 <div class="stat"><span>Tasks completed</span><b id="stDone">0</b></div>
 <div class="stat"><span>Notes / events</span><b id="stNotes">0</b></div>
 <p class="mut" style="margin:10px 0 0">Focus minutes — last 7 days</p><div class="bars" id="focusBars"></div></section>
 
-<section class="card span6"><h2>Agent workflows — chain of agents</h2>
+<section class="card span6"><h2><span data-i18n="workflows">Agent workflows</span> — chain of agents</h2>
 <div class="row"><select id="wfSel">
 <option value="launch">Launch: Planner → Builder → Writer → Guard</option>
 <option value="decide">Decide: Analyst → Guard → Mentor</option>
@@ -160,7 +175,7 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div class="row" style="margin-top:8px"><input id="wfJob" aria-label="Workflow job" placeholder="Workflow job…"><button class="fix" id="wfBtn">Run workflow</button></div>
 <p class="mut">Each agent adds its section in order. With your API key set, every step uses the real model; offline, structured briefs. Nothing leaves the browser in offline mode.</p></section>
 
-<section class="card span6" aria-label="Flashcards"><h2>Flashcards — spaced repetition · <span id="dueCount">0 due</span></h2>
+<section class="card span6" aria-label="Flashcards"><h2><span data-i18n="flashcards">Flashcards</span> — spaced repetition · <span id="dueCount">0 due</span></h2>
 <div class="row"><input id="cardFront" aria-label="Card front (question)" placeholder="Front — question…">
 <input id="cardDeck" aria-label="Deck name" placeholder="Deck (optional)" style="flex:0 1 130px"></div>
 <div class="row" style="margin-top:8px"><input id="cardBack" aria-label="Card back (answer)" placeholder="Back — answer…">
@@ -178,7 +193,7 @@ Pick an agent below, give it a job, or type help.</div></section>
 <ul id="cardList"></ul>
 <p class="mut">SM-2 style scheduling: Again requeues today, Good/Easy stretch the interval by your ease factor. Command: <b>card Capital of France? | Paris | geography</b> · <b>review</b> = due count.</p></section>
 
-<section class="card span6" aria-label="Expense tracker"><h2>Expenses — generic tracker</h2>
+<section class="card span6" aria-label="Finance tracker"><h2><span data-i18n="finance">Finance</span> — income, expenses, balance</h2>
 <div class="row"><input id="expAmt" type="number" min="0" step="any" inputmode="decimal" aria-label="Amount" placeholder="Amount" style="flex:0 1 120px">
 <input id="expCat" aria-label="Category" placeholder="Category (food, travel…)" list="expCats"><datalist id="expCats"></datalist>
 <input id="expNote" aria-label="Expense note" placeholder="Note (optional)"></div>
@@ -191,10 +206,20 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div class="stat"><span>All time</span><b id="expAll">0</b></div></div>
 <p class="mut" style="margin:10px 0 0">This month by category</p><div id="expBars"></div>
 <ul id="expList"></ul>
-<p class="mut">Command: <b>spend 250 food lunch</b> · <b>expenses</b> = totals. Amounts only — no account, no bank link, stored locally like everything else.</p></section>
+<div class="row" style="margin-top:12px"><input id="incAmt" type="number" min="0" step="any" inputmode="decimal" aria-label="Income amount" placeholder="Income amount" style="flex:0 1 130px">
+<input id="incSrc" aria-label="Income source" placeholder="Source (salary, client, sale…)">
+<button type="button" class="fix" id="incBtn">Add income</button></div>
+<div style="margin-top:10px">
+<div class="stat"><span>Income this month</span><b id="finIn">0</b></div>
+<div class="stat"><span>Expenses this month</span><b id="finOut">0</b></div>
+<div class="stat"><span>Net this month</span><b id="finNet">0</b></div>
+<div class="stat"><span>Balance (all time in − out)</span><b id="finBal">0</b></div>
+<div class="stat"><span>Savings rate this month</span><b id="finRate">—</b></div></div>
+<ul id="incList"></ul>
+<p class="mut">Commands: <b>spend 250 food lunch</b> · <b>earn 5000 salary</b> · <b>finance</b> = totals. Generic tracker, no personal defaults, no account, no bank link — amounts only, stored locally. Not financial advice.</p></section>
 
 
-<section class="card span6" aria-label="Journal"><h2>Journal — one entry a day · <span id="journalStreak">0-day streak</span></h2>
+<section class="card span6" aria-label="Journal"><h2><span data-i18n="journal">Journal</span> — one entry a day · <span id="journalStreak">0-day streak</span></h2>
 <div class="row"><input type="date" id="journalDate" aria-label="Journal date" style="flex:0 1 160px">
 <select id="journalMood" aria-label="Mood" style="flex:0 1 150px"><option value="">Mood…</option><option>😄 great</option><option>🙂 ok</option><option>😐 flat</option><option>😔 low</option><option>😤 stressed</option></select>
 <button type="button" class="ghost fix" id="promptBtn">Prompt</button></div>
@@ -204,7 +229,7 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div id="journalList" style="margin-top:10px"></div>
 <p class="mut">Command: <b>journal &lt;text&gt;</b> saves today's entry. Stored only in this browser, included in export/backup.</p></section>
 
-<section class="card span6" aria-label="Bookmarks"><h2>Bookmarks — links worth keeping</h2>
+<section class="card span6" aria-label="Bookmarks"><h2><span data-i18n="bookmarks">Bookmarks</span> — links worth keeping</h2>
 <div class="row"><input id="bmTitle" aria-label="Bookmark title" placeholder="Title…">
 <input id="bmTags" aria-label="Bookmark tags" placeholder="Tags (comma separated)" style="flex:0 1 170px"></div>
 <div class="row" style="margin-top:8px"><input id="bmUrl" aria-label="Bookmark URL" placeholder="https://…">
@@ -213,7 +238,13 @@ Pick an agent below, give it a job, or type help.</div></section>
 <ul id="bmList"></ul>
 <p class="mut">Command: <b>bookmark Title | https://example.com | tag1, tag2</b> · <b>bookmarks</b> lists them. Only http/https links are accepted.</p></section>
 
-<section class="card span12" aria-label="Developer tools"><h2>Dev tools — regex · diff · cron · converter (all offline)</h2>
+<section class="card span12" aria-label="Weekly review"><h2><span data-i18n="weekly">Weekly review</span> — generated from your last 7 days</h2>
+<div class="row"><button type="button" class="fix" id="weeklyBtn">Generate weekly review</button>
+<button type="button" class="ghost fix" id="weeklyCopy">Copy</button>
+<button type="button" class="ghost fix" id="weeklySave">Save as note</button></div>
+<div class="mono" id="weeklyOut" style="margin-top:10px" aria-live="polite">Press Generate (or type the command: weekly). It reads focus, tasks, habits, journal mood, finance, flashcards and upcoming events — all locally.</div></section>
+
+<section class="card span12" aria-label="Developer tools"><h2><span data-i18n="devtools">Dev tools</span> — regex · diff · cron · converter (all offline)</h2>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
 <div class="sub"><h2>Regex tester</h2>
 <div class="row"><input id="rxPat" aria-label="Regex pattern" placeholder="Pattern, e.g. \b\d{4}\b">
@@ -251,7 +282,7 @@ Pick an agent below, give it a job, or type help.</div></section>
 <tr><td>1 GiB</td><td>1073741824 bytes</td></tr><tr><td>Rates (per 1 USD)</td><td id="rateTableVal">—</td></tr></table></div>
 </div></section>
 
-<section class="card span12"><h2>Settings — optional online brain + your data</h2>
+<section class="card span12"><h2><span data-i18n="settings">Settings</span> — optional online brain + your data</h2>
 <div class="row">
 <input id="apiUrl" aria-label="API endpoint" placeholder="API endpoint (OpenAI-compatible)">
 <input id="apiModel" aria-label="Model name" placeholder="Model name">
@@ -275,6 +306,11 @@ Pick an agent below, give it a job, or type help.</div></section>
 <p class="mut">No account. No tracking. No server. Export regularly — clearing browser data clears E.D.I.T.H OS.</p></section>
 </main>
 <footer>E.D.I.T.H OS · single file · works offline · even dead, I'm the hero</footer>
+<div id="palette" hidden role="dialog" aria-modal="true" aria-label="Command palette"><div class="pal-box">
+<input id="palQ" type="search" placeholder="Type to fuzzy-search commands… (↑↓ move · Enter run · Esc close)" aria-label="Command palette search" autocomplete="off">
+<ul id="palList" role="listbox" aria-label="Matching commands" style="margin-top:8px"></ul>
+<p class="mut" style="margin:8px 0 0">Keyboard-first: <kbd>Ctrl</kbd>+<kbd>K</kbd> palette · <kbd>/</kbd> search · <kbd>Alt</kbd>+<kbd>1..6</kbd> agents · <kbd>?</kbd> shortcuts</p>
+</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -286,14 +322,15 @@ goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api"
 notes:store.get("notes",[]),events:store.get("events",[]),sessions:store.get("sessions",[]),theme:store.get("theme","dark"),
 cards:store.get("cards",[]),expenses:store.get("expenses",[]),journal:store.get("journal",[]),
 bookmarks:store.get("bookmarks",[]),rates:store.get("rates",null),lastExport:store.get("lastExport",0),
-fontScale:store.get("fontScale",100),cur:store.get("cur","$")};
-const DATA_KEYS=["tasks","mem","habits","goals","focusMin","notes","events","sessions","cards","expenses","journal","bookmarks"];
+fontScale:store.get("fontScale",100),cur:store.get("cur","$"),
+income:store.get("income",[]),lang:store.get("lang","en")};
+const DATA_KEYS=["tasks","mem","habits","goals","focusMin","notes","events","sessions","cards","expenses","journal","bookmarks","income"];
 const snap=()=>JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,S[k]])));
 let undoStack=[],redoStack=[],lastSnap=null,restoring=false;
 const save=()=>{const cur=snap();
  if(lastSnap!==null&&cur!==lastSnap&&!restoring){undoStack.push(lastSnap);if(undoStack.length>30)undoStack.shift();redoStack=[]}
  lastSnap=cur;
- for(const k of[...DATA_KEYS,"api","speak","theme","lastExport","fontScale","cur","rates"])store.set(k,S[k]);
+ for(const k of[...DATA_KEYS,"api","speak","theme","lastExport","fontScale","cur","rates","lang"])store.set(k,S[k]);
  const u=$("undoBtn");if(u)u.disabled=!undoStack.length};
 function restoreSnap(s){restoring=true;Object.assign(S,JSON.parse(s));save();restoring=false;lastSnap=snap();render()}
 function undo(){if(!undoStack.length)return out("Nothing to undo.");redoStack.push(snap());restoreSnap(undoStack.pop());out("Undone. Ctrl+Shift+Z to redo.")}
@@ -427,12 +464,15 @@ function render(){
  document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{
   const h=S.habits.find(x=>x.id===b.dataset.h);
   const y=new Date(Date.now()-864e5).toDateString();
-  h.streak=(h.last===y)?h.streak+1:1;h.last=today;save();render();toast(h.name+" streak "+h.streak)});
- renderNotes();renderCal();renderStats();renderCards();renderExpenses();renderBackup();renderJournal();renderBookmarks();
+  h.streak=(h.last===y)?h.streak+1:1;h.last=today;
+  if(!Array.isArray(h.days))h.days=[];const iso=new Date().toISOString().slice(0,10);
+  if(!h.days.includes(iso))h.days.push(iso);
+  save();render();toast(h.name+" streak "+h.streak)});
+ renderNotes();renderCal();renderStats();renderCards();renderExpenses();renderBackup();renderJournal();renderBookmarks();renderHeat();renderFinance();
 }
 const addTask=t=>{if(t){S.tasks.push({id:uid(),text:t,done:false});save();render()}};
 const addMem=t=>{if(t){S.mem.push({id:uid(),text:t,when:new Date().toLocaleString()});save();render()}};
-const addHabit=t=>{if(t){S.habits.push({id:uid(),name:t,streak:0,last:""});save();render()}};
+const addHabit=t=>{if(t){S.habits.push({id:uid(),name:t,streak:0,last:"",days:[]});save();render()}};
 const addGoal=t=>{if(t){S.goals.push({id:uid(),text:t});save();render()}};
 
 /* ---------- Tools ---------- */
@@ -490,7 +530,11 @@ note <title> | <body>  save note      notes = list
 event YYYY-MM-DD <t>   add event      today = today's events
 workflow launch <job>  launch decide learn sell
 card Q | A | deck      add flashcard   review = cards due now
-spend 250 food lunch   log expense     expenses = totals
+spend 250 food lunch   log expense     earn 5000 salary = log income
+finance / balance      income - expenses, net, savings rate
+weekly                 weekly review from your last 7 days
+palette                fuzzy command palette (Ctrl+K)
+lang en|hi|ur|te       interface labels: English/Hindi/Urdu/Telugu
 journal <text>         today's entry   journal = recent entries
 bookmark T | URL | tags  add bookmark  bookmarks = list
 regex \d+ in <text>    test a pattern  cron 0 9 * * 1-5 = explain
@@ -558,6 +602,15 @@ async function runCmd(raw){
     if(!addExpense(+m[1],m[2],m[3]))return out("Amount must be a positive number.");
     return out("Logged "+money(+m[1])+" · "+m[2]+(m[3]?" · "+m[3]:"")+"\n"+expenseTotalsText())}
    case "expenses":return out(expenseTotalsText());
+   case "earn":case "income":{const m=rest.match(/^([\d.]+)\s*(.*)$/);
+    if(!m)return out("Use: earn 5000 salary");
+    if(!addIncome(+m[1],m[2]))return out("Amount must be a positive number.");
+    return out("Income logged "+money(+m[1])+(m[2]?" · "+m[2]:"")+"\n"+financeText())}
+   case "finance":case "balance":return out(financeText());
+   case "weekly":case "week":{const w=weeklyReview();$("weeklyOut").textContent=w;return out(w)}
+   case "palette":openPalette();return out("Command palette open — type, arrow, Enter.");
+   case "lang":{if(!setLang(rest.toLowerCase()))return out("Languages: lang en · lang hi · lang ur · lang te");
+    return out("Interface language: "+S.lang+" (labels only — your data is untouched)")}
    case "backup":return out(backupText());
    case "journal":{if(!rest){const j=S.journal.slice(0,7);
      return out(j.length?j.map(x=>"• "+x.date+(x.mood?" "+x.mood:"")+" — "+x.body.slice(0,140)).join("\n"):"No journal entries yet. journal <text> starts today.")}
@@ -593,8 +646,8 @@ function listen(){
 
 /* ---------- Data ---------- */
 function exportData(){
- const blob=new Blob([JSON.stringify({app:"edith-os",v:4,exported:new Date().toISOString(),
-  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,rates:S.rates,cur:S.cur},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"edith-os",v:5,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,income:S.income,rates:S.rates,cur:S.cur,lang:S.lang},null,2)],{type:"application/json"});
  S.lastExport=Date.now();save();renderBackup();
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="edith-os-backup.json";a.click();URL.revokeObjectURL(a.href);
@@ -655,7 +708,7 @@ function statsText(){
  "Tasks: "+S.tasks.filter(t=>t.done).length+" done / "+S.tasks.filter(t=>!t.done).length+" open\n"+
  "Notes "+S.notes.length+" · Events "+S.events.length+" · Memories "+S.mem.length+" · Habits "+S.habits.length+"\n"+
  "Journal "+S.journal.length+" entries ("+journalStreak()+"-day streak) · Bookmarks "+S.bookmarks.length+"\n"+
- "Cards "+S.cards.length+" ("+dueCards().length+" due) · "+expenseTotalsText().replace(/\n/g," · ")+"\n"+backupText();
+ "Cards "+S.cards.length+" ("+dueCards().length+" due)\n"+financeText()+"\n"+backupText();
 }
 function renderStats(){
  const today=new Date().toISOString().slice(0,10);
@@ -694,7 +747,8 @@ function exportCSV(){
  for(const x of S.expenses)c+=["expense",x.amt,x.cat+(x.note?" · "+x.note:""),x.date,""].map(csvCell).join(",")+"\n";
  for(const x of S.journal)c+=["journal",x.mood,x.body,x.date,""].map(csvCell).join(",")+"\n";
  for(const x of S.bookmarks)c+=["bookmark",x.title,x.url,x.tags,""].map(csvCell).join(",")+"\n";
- download("edith-os-export.csv",c,"text/csv");out("CSV exported: tasks, notes, events, focus, flashcards, expenses, journal, bookmarks.");
+ for(const x of S.income)c+=["income",x.amt,x.src,x.date,""].map(csvCell).join(",")+"\n";
+ download("edith-os-export.csv",c,"text/csv");out("CSV exported: tasks, notes, events, focus, flashcards, expenses, income, journal, bookmarks.");
 }
 const WORKFLOWS={launch:["planner","builder","writer","guard"],decide:["analyst","guard","mentor"],
  learn:["mentor","planner","analyst"],sell:["writer","analyst","guard"]};
@@ -710,7 +764,9 @@ async function runWorkflow(name,job){
 function applyTheme(){document.body.dataset.theme=S.theme||"dark";$("themeSel").value=S.theme||"dark"}
 function setTheme(t){if(!["dark","light","amber","violet"].includes(t))t="dark";S.theme=t;save();applyTheme()}
 const SHORTCUTS=`Shortcuts
-Ctrl/⌘+K   focus command bar
+Ctrl/⌘+K   command palette (fuzzy search, ↑↓ + Enter)
+Ctrl/⌘+Shift+P  command palette too
+Esc        close palette / blur field
 Enter      run command
 Ctrl/⌘+S   export JSON backup
 Ctrl/⌘+Z   undo · Ctrl/⌘+Shift+Z redo
@@ -729,7 +785,8 @@ function sanitizeImport(j){
  o.tasks=cleanIds(arr(j.tasks).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,500),done:!!x.done})));
  o.mem=cleanIds(arr(j.mem).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,2000),when:str(x.when,64)})));
  o.habits=cleanIds(arr(j.habits).filter(x=>x&&str(x.name)).map(x=>({id:str(x.id,64),name:str(x.name,200),
-  streak:Math.min(100000,Math.max(0,parseInt(x.streak)||0)),last:str(x.last,40)})));
+  streak:Math.min(100000,Math.max(0,parseInt(x.streak)||0)),last:str(x.last,40),
+  days:[...new Set(arr(x.days,4000).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))]})));
  o.goals=cleanIds(arr(j.goals).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,500)})));
  o.notes=cleanIds(arr(j.notes).filter(x=>x&&(str(x.title)||str(x.body))).map(x=>({id:str(x.id,64),
   title:str(x.title,300)||"Untitled",body:str(x.body,50000),when:str(x.when,64),pin:!!x.pin})));
@@ -749,12 +806,15 @@ function sanitizeImport(j){
   .map(x=>({id:str(x.id,64),title:str(x.title,300),url:str(x.url,2000),tags:str(x.tags,200)})));
  o.rates=(j.rates&&typeof j.rates==="object"&&!Array.isArray(j.rates))?
   Object.fromEntries(Object.entries(j.rates).filter(([k,v])=>/^[A-Z]{3}$/.test(k)&&isFinite(+v)&&+v>0).slice(0,30).map(([k,v])=>[k,+v])):null;
+ o.income=cleanIds(arr(j.income).filter(x=>x&&isFinite(+x.amt)&&+x.amt>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))
+  .map(x=>({id:str(x.id,64),amt:Math.min(1e9,+x.amt),src:str(x.src,120)||"income",date:x.date})));
+ o.lang=["en","hi","ur","te"].includes(j.lang)?j.lang:"en";
  o.cur=str(j.cur,4)||"$";
  o.focusMin=Math.min(1e7,Math.max(0,+j.focusMin||0));
  o.theme=["dark","light","amber","violet"].includes(j.theme)?j.theme:"dark";
  return o;
 }
-function applyImport(j){const o=sanitizeImport(j);Object.assign(S,o);applyTheme();save();render();
+function applyImport(j){const o=sanitizeImport(j);Object.assign(S,o);applyTheme();applyLang();save();render();
  renderConvOptions();out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks, "+S.notes.length+" notes, "+S.cards.length+" cards, "+S.journal.length+" journal entries, "+S.bookmarks.length+" bookmarks. Ctrl+Z undoes this import.")}
 const b64=b=>{const u=new Uint8Array(b);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -767,10 +827,10 @@ async function encryptBackup(pass){
  if(!crypto.subtle)throw new Error("WebCrypto needs a secure context (https or file:// in most browsers)");
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await deriveKey(pass,salt);
- const plain=JSON.stringify({app:"edith-os",v:4,exported:new Date().toISOString(),
-  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,rates:S.rates,cur:S.cur});
+ const plain=JSON.stringify({app:"edith-os",v:5,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,income:S.income,rates:S.rates,cur:S.cur,lang:S.lang});
  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(plain));
- return {app:"edith-os",v:4,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
+ return {app:"edith-os",v:5,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
   salt:b64(salt),iv:b64(iv),data:b64(ct)};
 }
 async function decryptBackup(j,pass){
@@ -793,6 +853,7 @@ function globalSearch(q){
  for(const c of S.cards)if(hit(c.front)||hit(c.back)||hit(c.deck))res.push({type:"Card",text:(c.deck?"["+c.deck+"] ":"")+c.front+" → "+c.back});
  for(const x of S.expenses)if(hit(x.cat)||hit(x.note))res.push({type:"Expense",text:x.date+" "+money(x.amt)+" "+x.cat+(x.note?" · "+x.note:"")});
  for(const x of S.journal)if(hit(x.body)||hit(x.date))res.push({type:"Journal",text:x.date+" — "+x.body.slice(0,120)});
+ for(const x of S.income)if(hit(x.src))res.push({type:"Income",text:x.date+" "+money(x.amt)+" "+x.src});
  for(const b of S.bookmarks)if(hit(b.title)||hit(b.url)||hit(b.tags))res.push({type:"Bookmark",text:b.title+" — "+b.url});
  return res.slice(0,100);
 }
@@ -887,8 +948,8 @@ function applyFont(){S.fontScale=Math.min(140,Math.max(85,+S.fontScale||100));
 /* ---------- Wire up ---------- */
 $("runBtn").onclick=()=>{runCmd($("cmd").value);$("cmd").value=""};
 $("cmd").addEventListener("keydown",e=>{if(e.key==="Enter")$("runBtn").click()});
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
- e.preventDefault();$("cmd").focus();$("cmd").select()}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="k"||(e.shiftKey&&e.key.toLowerCase()==="p"))){
+ e.preventDefault();openPalette()}});
 $("agentBtn").onclick=()=>deployAgent($("job").value.trim());
 $("job").addEventListener("keydown",e=>{if(e.key==="Enter")$("agentBtn").click()});
 $("taskBtn").onclick=()=>{addTask($("taskIn").value.trim());$("taskIn").value=""};
@@ -913,8 +974,8 @@ $("apiSave").onclick=()=>{const url=$("apiUrl").value.trim();
 $("exportBtn").onclick=exportData;
 $("importBtn").onclick=()=>$("importFile").click();
 $("wipeBtn").onclick=()=>{if(confirm("Wipe ALL E.D.I.T.H OS data in this browser? Export first if unsure.")){
- for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme","cards","expenses","journal","bookmarks","rates","lastExport","fontScale","cur"])localStorage.removeItem("edithos:"+k);
- undoStack.push(snap());S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark",cards:[],expenses:[],journal:[],bookmarks:[],rates:null,lastExport:0,fontScale:100,cur:"$"};renderConvOptions();applyFont();lastSnap=snap();applyTheme();render();out("Wiped. Ctrl+Z restores this session only — export first next time.");return;out("Wiped clean. Fresh OS.")}};
+ for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme","cards","expenses","journal","bookmarks","income","lang","rates","lastExport","fontScale","cur"])localStorage.removeItem("edithos:"+k);
+ undoStack.push(snap());S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark",cards:[],expenses:[],journal:[],bookmarks:[],income:[],lang:"en",rates:null,lastExport:0,fontScale:100,cur:"$"};renderConvOptions();applyFont();applyLang();lastSnap=snap();applyTheme();render();out("Wiped. Ctrl+Z restores this session only — export first next time.");return;out("Wiped clean. Fresh OS.")}};
 $("noteBtn").onclick=()=>{addNote($("noteTitle").value.trim(),$("noteBody").value.trim());$("noteTitle").value="";$("noteBody").value="";toast("Note saved")};
 $("noteQ").oninput=debounce(renderNotes,150);
 $("evBtn").onclick=()=>{addEvent($("evDate").value,$("evTitle").value.trim());$("evTitle").value=""};
@@ -1124,6 +1185,158 @@ $("rateBtn").onclick=()=>{const code=$("rateCode").value,v=parseFloat($("rateVal
  toast("Saved: 1 USD = "+v+" "+code+" (your offline reference)")};
 $("journalDate").value=new Date().toISOString().slice(0,10);
 renderConvOptions();
+
+/* ---------- v5: finance, habit heatmap, weekly review, fuzzy palette, i18n ---------- */
+function addIncome(amt,src,date){amt=+amt;
+ if(!isFinite(amt)||amt<=0||amt>1e9)return false;
+ S.income.unshift({id:uid(),amt:Math.round(amt*100)/100,src:String(src||"income").trim().slice(0,120)||"income",
+  date:/^\d{4}-\d{2}-\d{2}$/.test(date||"")?date:new Date().toISOString().slice(0,10)});
+ save();render();return true}
+function financeTotals(){const mo=new Date().toISOString().slice(0,7);
+ const sum=(list,f)=>list.filter(f).reduce((a,x)=>a+x.amt,0);
+ const inMonth=sum(S.income,x=>x.date.slice(0,7)===mo),outMonth=sum(S.expenses,x=>x.date.slice(0,7)===mo);
+ const inAll=sum(S.income,()=>true),outAll=sum(S.expenses,()=>true);
+ return {inMonth,outMonth,netMonth:inMonth-outMonth,inAll,outAll,balance:inAll-outAll,
+  rate:inMonth>0?Math.round((inMonth-outMonth)/inMonth*100):null}}
+function financeText(){const f=financeTotals();
+ return "Finance — this month: in "+money(f.inMonth)+" · out "+money(f.outMonth)+" · net "+money(f.netMonth)+
+  (f.rate===null?"":" · savings rate "+f.rate+"%")+
+  "\nBalance (all time in − out): "+money(f.balance)+" ("+S.income.length+" income, "+S.expenses.length+" expense entries). Generic tracker, not financial advice."}
+function renderFinance(){const f=financeTotals();
+ $("finIn").textContent=money(f.inMonth);$("finOut").textContent=money(f.outMonth);
+ $("finNet").textContent=money(f.netMonth);$("finBal").textContent=money(f.balance);
+ $("finRate").textContent=f.rate===null?"— (log income first)":f.rate+"%";
+ $("incList").innerHTML=S.income.slice(0,20).map(x=>
+  `<li><span class="grow"><b>+${money(x.amt)}</b> ${esc(x.src)}<br><small class="mut">${esc(x.date)}</small></span><button class="x" aria-label="Delete income" data-ix="${x.id}">×</button></li>`).join("")
+  ||'<li class="mut">No income logged yet.</li>';
+ document.querySelectorAll("[data-ix]").forEach(b=>b.onclick=()=>{S.income=S.income.filter(x=>x.id!==b.dataset.ix);save();render()})}
+function habitDays(h){const days=new Set(Array.isArray(h.days)?h.days:[]);
+ if(h.last){const d=new Date(h.last);if(!isNaN(d))days.add(d.toISOString().slice(0,10))}
+ return days}
+function heatmapData(weeks){weeks=weeks||12;const sets=S.habits.map(habitDays),out=[];
+ for(let i=weeks*7-1;i>=0;i--){const d=new Date(Date.now()-i*864e5),iso=d.toISOString().slice(0,10);
+  out.push({date:iso,count:sets.filter(s=>s.has(iso)).length})}
+ return out}
+function renderHeat(){const data=heatmapData(12),max=Math.max(1,S.habits.length);
+ $("habitHeat").innerHTML=data.map(d=>{
+  const lvl=d.count===0?0:Math.min(3,Math.ceil(d.count/max*3));
+  return `<i class="h${lvl}" title="${d.date}: ${d.count} habit${d.count===1?"":"s"} done"></i>`}).join("");
+ const done=data.reduce((a,d)=>a+d.count,0),active=data.filter(d=>d.count>0).length;
+ $("heatLbl").textContent=S.habits.length?done+" check-ins across "+active+" of the last 84 days.":
+  "Add a habit and mark it daily — the heatmap fills in."}
+const isoDay=offset=>new Date(Date.now()+offset*864e5).toISOString().slice(0,10);
+function weeklyReview(){
+ const from=isoDay(-6),to=isoDay(0),inWeek=d=>d>=from&&d<=to;
+ const sess=S.sessions.filter(x=>inWeek(String(x.date).slice(0,10)));
+ const focusMin=sess.reduce((a,x)=>a+x.min,0);
+ const checkins=S.habits.reduce((a,h)=>a+[...habitDays(h)].filter(inWeek).length,0);
+ const jr=S.journal.filter(x=>inWeek(x.date));
+ const moods={};for(const x of jr)if(x.mood)moods[x.mood]=(moods[x.mood]||0)+1;
+ const moodTxt=Object.entries(moods).sort((a,b)=>b[1]-a[1]).map(([m,n])=>m+" ×"+n).join(", ")||"no mood logged";
+ const exp=S.expenses.filter(x=>inWeek(x.date)),inc=S.income.filter(x=>inWeek(x.date));
+ const expSum=exp.reduce((a,x)=>a+x.amt,0),incSum=inc.reduce((a,x)=>a+x.amt,0);
+ const byCat={};for(const x of exp)byCat[x.cat]=(byCat[x.cat]||0)+x.amt;
+ const topCat=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+ const upcoming=S.events.filter(e=>e.date>=to&&e.date<=isoDay(7));
+ const best=S.habits.slice().sort((a,b)=>b.streak-a.streak)[0];
+ return ["Weekly review — "+from+" to "+to,"",
+  "Focus: "+focusMin+" min in "+sess.length+" session(s)",
+  "Tasks: "+S.tasks.filter(x=>x.done).length+" done on the board · "+S.tasks.filter(x=>!x.done).length+" still open",
+  "Habits: "+checkins+" check-in(s) this week"+(best?" · best streak: "+best.name+" ("+best.streak+")":""),
+  "Journal: "+jr.length+" entr"+(jr.length===1?"y":"ies")+" · mood: "+moodTxt,
+  "Finance: in "+money(incSum)+" · out "+money(expSum)+" · net "+money(incSum-expSum)+
+   (topCat?" · top spend: "+topCat[0]+" "+money(topCat[1]):""),
+  "Flashcards: "+S.cards.length+" total · "+dueCards().length+" due now",
+  "Next 7 days: "+(upcoming.length?upcoming.map(e=>e.date+" "+e.title).join(" · "):"no events scheduled"),"",
+  "Reflect (write it in the journal):",
+  "1. What moved the needle this week?",
+  "2. What drained time or money with nothing back?",
+  "3. One focus for next week, in a single line:"].join("\n")}
+function fuzzyScore(q,text){q=String(q||"").toLowerCase().trim();text=String(text||"").toLowerCase();
+ if(!q)return 0;let score=0,ti=0,prev=-2;
+ for(const ch of q){const idx=text.indexOf(ch,ti);if(idx<0)return -1;
+  score+=1;if(idx===prev+1)score+=4;
+  if(idx===0||/[\s\-_/]/.test(text[idx-1]))score+=6;
+  score-=Math.min(3,idx-ti);prev=idx;ti=idx+1}
+ if(text.startsWith(q))score+=20;
+ return score}
+function paletteItems(){const items=[
+ {label:"Weekly review",hint:"generate from last 7 days",cmd:"weekly"},
+ {label:"Finance totals",hint:"income − expenses · balance",cmd:"finance"},
+ {label:"Log income",hint:"earn 5000 salary",focus:"incAmt"},
+ {label:"Log expense",hint:"spend 250 food lunch",focus:"expAmt"},
+ {label:"Review flashcards",hint:"due count · Space flips · 1-4 grades",cmd:"review"},
+ {label:"Add flashcard",hint:"card Q | A | deck",focus:"cardFront"},
+ {label:"Journal today",hint:"one entry + mood",focus:"journalBody"},
+ {label:"Add task",hint:"task <text>",focus:"taskIn"},
+ {label:"Save memory",hint:"remember <text>",focus:"memIn"},
+ {label:"New note",hint:"markdown supported",focus:"noteTitle"},
+ {label:"Add event",hint:"event YYYY-MM-DD title",focus:"evTitle"},
+ {label:"Add habit",hint:"feeds the heatmap",focus:"habitIn"},
+ {label:"Global search",hint:"everything, one box",focus:"gq"},
+ {label:"Focus 25 minutes",hint:"pomodoro",cmd:"focus 25"},
+ {label:"Stats",hint:"all totals",cmd:"stats"},
+ {label:"Export backup (JSON)",hint:"Ctrl+S",cmd:"export"},
+ {label:"Backup status",hint:"last export",cmd:"backup"},
+ {label:"Help — all commands",hint:"command list",cmd:"help"},
+ {label:"Shortcuts",hint:"keyboard map",cmd:"__keys"},
+ {label:"Language: English",hint:"lang en",cmd:"lang en"},
+ {label:"Language: हिन्दी Hindi",hint:"lang hi",cmd:"lang hi"},
+ {label:"Language: اردو Urdu",hint:"lang ur",cmd:"lang ur"},
+ {label:"Language: తెలుగు Telugu",hint:"lang te",cmd:"lang te"}];
+ for(const a of AGENTS)items.push({label:"Agent: "+a.name,hint:a.desc,cmd:"agent "+a.id+" "});
+ for(const w of Object.keys(WORKFLOWS))items.push({label:"Workflow: "+w,hint:WORKFLOWS[w].join(" → "),cmd:"workflow "+w+" "});
+ for(const th of["dark","light","amber","violet"])items.push({label:"Theme: "+th,hint:"theme "+th,cmd:"theme "+th});
+ return items}
+function paletteSearch(q){return paletteItems()
+ .map(it=>({it,s:fuzzyScore(q,it.label+" "+it.hint)}))
+ .filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).slice(0,9).map(x=>x.it)}
+let palSel=0,palShown=[];
+function renderPalette(){palShown=paletteSearch($("palQ").value);
+ if(palSel>=palShown.length)palSel=Math.max(0,palShown.length-1);
+ $("palList").innerHTML=palShown.length?palShown.map((it,i)=>
+  `<li role="option" aria-selected="${i===palSel}" class="${i===palSel?"sel":""}" data-pal="${i}"><span class="grow">${esc(it.label)}<br><small>${esc(it.hint)}</small></span></li>`).join("")
+  :'<li class="mut">No matching command.</li>';
+ document.querySelectorAll("[data-pal]").forEach(el=>{
+  el.onclick=()=>runPaletteItem(palShown[+el.dataset.pal]);
+  el.onmouseenter=()=>{palSel=+el.dataset.pal;renderPalette()}})}
+function openPalette(){$("palette").hidden=false;$("palQ").value="";palSel=0;renderPalette();$("palQ").focus()}
+function closePalette(){$("palette").hidden=true}
+function runPaletteItem(it){if(!it)return;closePalette();
+ if(it.focus){const el=$(it.focus);el.scrollIntoView({block:"center"});el.focus();return}
+ if(it.cmd==="__keys")return out(SHORTCUTS);
+ if(it.cmd.endsWith(" ")){const c=$("cmd");c.value=it.cmd;c.focus();c.scrollIntoView({block:"center"});return}
+ runCmd(it.cmd)}
+const I18N={
+ en:{command:"Command",search:"Global search",agents:"Agents",today:"Today",tasks:"Tasks",memory:"Memory vault",tools:"Tools",habits:"Habits & goals",notes:"Notes",calendar:"Calendar",focus:"Pomodoro & progress charts",workflows:"Agent workflows",flashcards:"Flashcards",finance:"Finance",journal:"Journal",bookmarks:"Bookmarks",devtools:"Dev tools",settings:"Settings",weekly:"Weekly review",run:"Run"},
+ hi:{command:"कमांड",search:"वैश्विक खोज",agents:"एजेंट",today:"आज",tasks:"कार्य",memory:"स्मृति तिजोरी",tools:"उपकरण",habits:"आदतें और लक्ष्य",notes:"नोट्स",calendar:"कैलेंडर",focus:"पोमोडोरो और प्रगति",workflows:"एजेंट वर्कफ़्लो",flashcards:"फ़्लैशकार्ड",finance:"वित्त",journal:"जर्नल",bookmarks:"बुकमार्क",devtools:"डेव उपकरण",settings:"सेटिंग्स",weekly:"साप्ताहिक समीक्षा",run:"चलाएँ"},
+ ur:{command:"کمانڈ",search:"عالمی تلاش",agents:"ایجنٹس",today:"آج",tasks:"کام",memory:"یادداشت",tools:"اوزار",habits:"عادات اور اہداف",notes:"نوٹس",calendar:"کیلنڈر",focus:"پوموڈورو اور پیش رفت",workflows:"ایجنٹ ورک فلو",flashcards:"فلیش کارڈز",finance:"مالیات",journal:"جرنل",bookmarks:"بک مارکس",devtools:"ڈیو ٹولز",settings:"ترتیبات",weekly:"ہفتہ وار جائزہ",run:"چلائیں"},
+ te:{command:"కమాండ్",search:"గ్లోబల్ శోధన",agents:"ఏజెంట్లు",today:"ఈరోజు",tasks:"పనులు",memory:"జ్ఞాపక భాండారం",tools:"సాధనాలు",habits:"అలవాట్లు & లక్ష్యాలు",notes:"నోట్స్",calendar:"క్యాలెండర్",focus:"పోమోడోరో & పురోగతి",workflows:"ఏజెంట్ వర్క్‌ఫ్లోలు",flashcards:"ఫ్లాష్‌కార్డులు",finance:"ఆర్థికం",journal:"జర్నల్",bookmarks:"బుక్‌మార్కులు",devtools:"డెవ్ సాధనాలు",settings:"సెట్టింగులు",weekly:"వారపు సమీక్ష",run:"నడుపు"}};
+function applyLang(){const l=I18N[S.lang]?S.lang:"en",dict=I18N[l];
+ document.documentElement.lang=l;document.documentElement.dir=(l==="ur")?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const k=el.dataset.i18n;if(dict[k])el.textContent=dict[k]});
+ const sel=$("langSel");if(sel)sel.value=l}
+function setLang(l){if(!I18N[l])return false;S.lang=l;save();applyLang();return true}
+$("incBtn").onclick=()=>{if(addIncome($("incAmt").value,$("incSrc").value)){
+ $("incAmt").value="";$("incSrc").value="";toast("Income logged")}else toast("Enter a positive amount")};
+$("incSrc").addEventListener("keydown",e=>{if(e.key==="Enter")$("incBtn").click()});
+$("weeklyBtn").onclick=()=>{$("weeklyOut").textContent=weeklyReview();toast("Weekly review generated")};
+$("weeklyCopy").onclick=()=>{const w=weeklyReview();$("weeklyOut").textContent=w;
+ if(navigator.clipboard)navigator.clipboard.writeText(w).then(()=>toast("Weekly review copied"))};
+$("weeklySave").onclick=()=>{addNote("Weekly review "+isoDay(0),weeklyReview());toast("Saved to Notes")};
+$("paletteBtn").onclick=openPalette;
+$("langSel").onchange=e=>setLang(e.target.value);
+$("palQ").addEventListener("input",()=>{palSel=0;renderPalette()});
+$("palQ").addEventListener("keydown",e=>{
+ if(e.key==="ArrowDown"){e.preventDefault();palSel=Math.min(palShown.length-1,palSel+1);renderPalette()}
+ else if(e.key==="ArrowUp"){e.preventDefault();palSel=Math.max(0,palSel-1);renderPalette()}
+ else if(e.key==="Enter"){e.preventDefault();runPaletteItem(palShown[palSel])}
+ else if(e.key==="Escape"){e.preventDefault();closePalette();$("cmd").focus()}});
+$("palette").addEventListener("click",e=>{if(e.target===$("palette"))closePalette()});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!$("palette").hidden)closePalette()});
+applyLang();
 
 applyTheme();
 function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
