@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E.D.I.T.H OS v2 — Offline Command Center</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>E.D.I.T.H OS v3 — Offline Command Center</title>
 <meta name="description" content="Single-file offline command center: agents, memory, tasks, focus, tools and voice. Your data stays in your browser.">
 <style>
 :root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
@@ -48,28 +50,41 @@ select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);bo
 .md h1{font-size:22px}.md h2{font-size:17px;letter-spacing:0;text-transform:none;color:var(--txt)}
 .md code{background:var(--panel2);padding:1px 5px;border-radius:5px}.md a{color:var(--acc)}
 .note{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:20;background:var(--acc);color:#04241a;padding:10px 14px;border-radius:10px}
+.agent,.tool{font:inherit;text-align:left;color:var(--txt);width:100%}
+.cal button.day{background:transparent;color:var(--txt);padding:7px 0;font-weight:400}
+mark{background:var(--acc2);color:#2a1a00;border-radius:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active{transform:none}}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
 </style></head><body>
-<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v2</small></div>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v3</small></div>
 <span class="pill on" id="netPill">offline core ready</span>
 <span class="pill" id="clock">--:--</span>
 <span class="pill">data stays in this browser</span>
 <span style="flex:1"></span>
-<select id="themeSel" class="fix" title="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="amber">Amber</option><option value="violet">Violet</option></select>
-<button class="ghost fix" id="keysBtn">⌨ Shortcuts</button>
+<select id="themeSel" class="fix" title="Theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="amber">Amber</option><option value="violet">Violet</option></select>
+<button type="button" class="ghost fix" id="undoBtn" aria-label="Undo last change (Ctrl+Z)">↩ Undo</button>
+<button type="button" class="ghost fix" id="keysBtn">⌨ Shortcuts</button>
 <button class="ghost fix" id="voiceBtn">🎙 Voice</button>
 <button class="ghost fix" id="speakBtn">🔊 Speak: off</button></header>
-<main>
+<main id="main">
 <section class="card span12"><h2>Command — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
-<div class="row"><input id="cmd" placeholder="Try: remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
+<div class="row"><input id="cmd" aria-label="Command" placeholder="Try: find exam · remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
 <button class="fix" id="runBtn">Run</button></div>
 <p class="mut" style="margin:8px 0 0">Commands: <b>remember · note · event 2026-12-21 Stats exam · today · stats · workflow launch &lt;job&gt; · theme amber · task · calc · focus · agent &lt;name&gt; &lt;job&gt; · csv · export · help</b></p>
-<div id="out" style="margin-top:12px">E.D.I.T.H OS ready. Offline core works with no account and no server.
+<div id="out" style="margin-top:12px" role="status" aria-live="polite" tabindex="0">E.D.I.T.H OS ready. Offline core works with no account and no server.
 Pick an agent below, give it a job, or type help.</div></section>
+
+<section class="card span12" aria-label="Global search"><h2>Global search — notes · tasks · memory · habits · goals · events · <kbd>/</kbd></h2>
+<div class="row"><input id="gq" type="search" placeholder="Search everything…" aria-label="Search everything" autocomplete="off">
+<button type="button" class="fix" id="gqBtn">Search</button></div>
+<ul id="gResults" aria-live="polite"></ul></section>
 
 <section class="card span8"><h2>Agents — pick one, give a job</h2>
 <div class="grid" id="agents"></div>
-<div class="row" style="margin-top:12px"><input id="job" placeholder="Job for selected agent…"><button class="fix" id="agentBtn">Deploy agent</button></div>
+<div class="row" style="margin-top:12px"><input id="job" aria-label="Job for selected agent" placeholder="Job for selected agent…"><button class="fix" id="agentBtn">Deploy agent</button></div>
 <p class="mut">Offline: agent returns a structured brief + checklist instantly. Online (optional): add your own API key in Settings and the same agent answers with a real model. Key stays in this browser except to the endpoint you set.</p></section>
 
 <section class="card span4"><h2>Today</h2>
@@ -82,35 +97,35 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div class="stat"><span>Focus minutes logged</span><b id="stFocus">0</b></div></div></section>
 
 <section class="card span6"><h2>Tasks</h2>
-<div class="row"><input id="taskIn" placeholder="New task…"><button class="fix" id="taskBtn">Add</button></div>
+<div class="row"><input id="taskIn" aria-label="New task" placeholder="New task…"><button class="fix" id="taskBtn">Add</button></div>
 <ul id="taskList"></ul></section>
 
 <section class="card span6"><h2>Memory vault</h2>
-<div class="row"><input id="memIn" placeholder="Remember something…"><button class="fix" id="memBtn">Save</button></div>
-<input id="memQ" placeholder="Search memory…" style="margin-top:8px">
+<div class="row"><input id="memIn" aria-label="Remember something" placeholder="Remember something…"><button class="fix" id="memBtn">Save</button></div>
+<input id="memQ" aria-label="Search memory" placeholder="Search memory…" style="margin-top:8px">
 <ul id="memList"></ul></section>
 
 <section class="card span6"><h2>Tools</h2><div class="grid" id="tools"></div>
-<textarea id="toolIn" placeholder="Paste text for the selected tool…" style="margin-top:12px"></textarea>
+<textarea id="toolIn" aria-label="Tool input" placeholder="Paste text for the selected tool…" style="margin-top:12px"></textarea>
 <div class="row" style="margin-top:8px"><button id="toolBtn">Run tool</button><button class="ghost" id="copyBtn">Copy output</button></div></section>
 
 <section class="card span6"><h2>Habits &amp; goals</h2>
-<div class="row"><input id="habitIn" placeholder="Habit name…"><button class="fix" id="habitBtn">Add habit</button></div>
+<div class="row"><input id="habitIn" aria-label="Habit name" placeholder="Habit name…"><button class="fix" id="habitBtn">Add habit</button></div>
 <ul id="habitList"></ul>
-<div class="row" style="margin-top:10px"><input id="goalIn" placeholder="Goal…"><button class="fix" id="goalBtn">Add goal</button></div>
+<div class="row" style="margin-top:10px"><input id="goalIn" aria-label="Goal" placeholder="Goal…"><button class="fix" id="goalBtn">Add goal</button></div>
 <ul id="goalList"></ul></section>
 
 <section class="card span8"><h2>Notes — markdown supported</h2>
-<div class="row"><input id="noteTitle" placeholder="Note title…"><button class="fix" id="noteBtn">Save note</button></div>
-<textarea id="noteBody" placeholder="# Heading&#10;Write in **markdown**. Saved locally." style="margin-top:8px"></textarea>
-<input id="noteQ" placeholder="Search notes…" style="margin-top:8px">
+<div class="row"><input id="noteTitle" aria-label="Note title" placeholder="Note title…"><button class="fix" id="noteBtn">Save note</button></div>
+<textarea id="noteBody" aria-label="Note body" placeholder="# Heading&#10;Write in **markdown**. Saved locally." style="margin-top:8px"></textarea>
+<input id="noteQ" aria-label="Search notes" placeholder="Search notes…" style="margin-top:8px">
 <div id="noteList" style="margin-top:10px"></div></section>
 
 <section class="card span4"><h2>Calendar</h2>
 <div class="row"><button class="ghost fix" id="calPrev">‹</button><b id="calTitle" style="text-align:center;padding-top:10px"></b><button class="ghost fix" id="calNext">›</button></div>
 <div class="cal" id="calGrid" style="margin-top:10px"></div>
-<input type="date" id="evDate" style="margin-top:10px">
-<div class="row" style="margin-top:8px"><input id="evTitle" placeholder="Event title…"><button class="fix" id="evBtn">Add</button></div>
+<input type="date" id="evDate" aria-label="Event date" style="margin-top:10px">
+<div class="row" style="margin-top:8px"><input id="evTitle" aria-label="Event title" placeholder="Event title…"><button class="fix" id="evBtn">Add</button></div>
 <ul id="evList"></ul></section>
 
 <section class="card span6"><h2>Pomodoro &amp; progress charts</h2>
@@ -126,14 +141,14 @@ Pick an agent below, give it a job, or type help.</div></section>
 <option value="decide">Decide: Analyst → Guard → Mentor</option>
 <option value="learn">Learn: Mentor → Planner → Analyst</option>
 <option value="sell">Sell: Writer → Analyst → Guard</option></select></div>
-<div class="row" style="margin-top:8px"><input id="wfJob" placeholder="Workflow job…"><button class="fix" id="wfBtn">Run workflow</button></div>
+<div class="row" style="margin-top:8px"><input id="wfJob" aria-label="Workflow job" placeholder="Workflow job…"><button class="fix" id="wfBtn">Run workflow</button></div>
 <p class="mut">Each agent adds its section in order. With your API key set, every step uses the real model; offline, structured briefs. Nothing leaves the browser in offline mode.</p></section>
 
 <section class="card span12"><h2>Settings — optional online brain + your data</h2>
 <div class="row">
-<input id="apiUrl" placeholder="API endpoint (OpenAI-compatible)">
-<input id="apiModel" placeholder="Model name">
-<input id="apiKey" type="password" placeholder="Your API key (only in this browser)">
+<input id="apiUrl" aria-label="API endpoint" placeholder="API endpoint (OpenAI-compatible)">
+<input id="apiModel" aria-label="Model name" placeholder="Model name">
+<input id="apiKey" aria-label="Your API key" type="password" placeholder="Your API key (only in this browser)">
 <button class="fix" id="apiSave">Save</button></div>
 <div class="row" style="margin-top:10px">
 <button class="ghost" id="exportBtn">Export all data (JSON)</button>
@@ -143,19 +158,35 @@ Pick an agent below, give it a job, or type help.</div></section>
 <button class="ghost" id="csvImportBtn">Import tasks CSV</button>
 <input type="file" id="csvFile" accept=".csv" hidden>
 <button class="warn" id="wipeBtn">Wipe everything</button></div>
+<div class="row" style="margin-top:10px">
+<input id="encPass" type="password" placeholder="Backup password (min 8 chars) — for encrypted export/import" aria-label="Backup password" autocomplete="new-password">
+<button type="button" class="ghost fix" id="encExportBtn">🔒 Encrypted export</button>
+<button type="button" class="ghost fix" id="encImportBtn">🔓 Encrypted import</button>
+<input type="file" id="encFile" accept=".json" hidden></div>
+<p class="mut">Encrypted backup: AES-256-GCM + PBKDF2-SHA-256 (210,000 rounds), done locally with WebCrypto. The password never leaves this browser and cannot be recovered — lose it, lose the backup. Plain import is validated and sanitised before anything is saved.</p>
 <p class="mut">No account. No tracking. No server. Export regularly — clearing browser data clears E.D.I.T.H OS.</p></section>
 </main>
 <footer>E.D.I.T.H OS · single file · works offline · even dead, I'm the hero</footer>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("edithos:"+k);return v?JSON.parse(v):d}catch(e){return d}},
-set(k,v){try{localStorage.setItem("edithos:"+k,JSON.stringify(v))}catch(e){}}};
+set(k,v){try{localStorage.setItem("edithos:"+k,JSON.stringify(v));return true}catch(e){if(typeof toast==="function")toast("Storage full — export a backup");return false}}};
 let S={tasks:store.get("tasks",[]),mem:store.get("mem",[]),habits:store.get("habits",[]),
 goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api",{}),speak:store.get("speak",false),
 notes:store.get("notes",[]),events:store.get("events",[]),sessions:store.get("sessions",[]),theme:store.get("theme","dark")};
-const save=()=>{for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme"])store.set(k,S[k])};
+const DATA_KEYS=["tasks","mem","habits","goals","focusMin","notes","events","sessions"];
+const snap=()=>JSON.stringify(Object.fromEntries(DATA_KEYS.map(k=>[k,S[k]])));
+let undoStack=[],redoStack=[],lastSnap=null,restoring=false;
+const save=()=>{const cur=snap();
+ if(lastSnap!==null&&cur!==lastSnap&&!restoring){undoStack.push(lastSnap);if(undoStack.length>30)undoStack.shift();redoStack=[]}
+ lastSnap=cur;
+ for(const k of[...DATA_KEYS,"api","speak","theme"])store.set(k,S[k]);
+ const u=$("undoBtn");if(u)u.disabled=!undoStack.length};
+function restoreSnap(s){restoring=true;Object.assign(S,JSON.parse(s));save();restoring=false;lastSnap=snap();render()}
+function undo(){if(!undoStack.length)return out("Nothing to undo.");redoStack.push(snap());restoreSnap(undoStack.pop());out("Undone. Ctrl+Shift+Z to redo.")}
+function redo(){if(!redoStack.length)return out("Nothing to redo.");undoStack.push(snap());restoreSnap(redoStack.pop());out("Redone.")}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
@@ -177,7 +208,7 @@ const AGENTS=[
  steps:["Top 3 outcomes today","Time-block them","One buffer block","Review tonight, 5 minutes"]}];
 let selAgent="mentor";
 function renderAgents(){$("agents").innerHTML=AGENTS.map(a=>
-`<div class="agent ${a.id===selAgent?"sel":""}" data-a="${a.id}"><b>${a.name}</b><span>${a.desc}</span></div>`).join("");
+`<button type="button" class="agent ${a.id===selAgent?"sel":""}" data-a="${a.id}" aria-pressed="${a.id===selAgent}"><b>${a.name}</b><span>${a.desc}</span></button>`).join("");
 document.querySelectorAll(".agent").forEach(el=>el.onclick=()=>{selAgent=el.dataset.a;renderAgents();$("job").focus()})}
 async function agentAnswer(a,job){
  if(S.api&&S.api.url&&S.api.key&&S.api.model){
@@ -237,23 +268,25 @@ function convert(q){
 }
 function genPassword(n){n=Math.min(64,Math.max(8,n||20));
  const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*";
- const buf=new Uint32Array(n);crypto.getRandomValues(buf);
- return [...buf].map(x=>cs[x%cs.length]).join("")}
+ const lim=Math.floor(2**32/cs.length)*cs.length;let s="";
+ while(s.length<n){const buf=new Uint32Array(n);crypto.getRandomValues(buf);
+  for(const x of buf)if(x<lim&&s.length<n)s+=cs[x%cs.length]}
+ return s}
 async function sha256(t){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
 
 /* ---------- Lists ---------- */
 function render(){
  $("taskList").innerHTML=S.tasks.map(t=>`<li><input type="checkbox" style="width:auto" data-t="${t.id}" ${t.done?"checked":""}>
- <span class="grow ${t.done?"done":""}">${esc(t.text)}</span><button class="x" data-tx="${t.id}">×</button></li>`).join("")||'<li class="mut">No tasks. Add one above.</li>';
+ <span class="grow ${t.done?"done":""}">${esc(t.text)}</span><button class="x" aria-label="Delete" data-tx="${t.id}">×</button></li>`).join("")||'<li class="mut">No tasks. Add one above.</li>';
  $("memList").innerHTML=S.mem.filter(m=>m.text.toLowerCase().includes(($("memQ").value||"").toLowerCase()))
-  .slice().reverse().map(m=>`<li><span class="grow">${esc(m.text)}<br><small class="mut">${esc(m.when)}</small></span>
-  <button class="x" data-mx="${m.id}">×</button></li>`).join("")||'<li class="mut">Memory empty.</li>';
+  .slice(-200).reverse().map(m=>`<li><span class="grow">${esc(m.text)}<br><small class="mut">${esc(m.when)}</small></span>
+  <button class="x" aria-label="Delete" data-mx="${m.id}">×</button></li>`).join("")||'<li class="mut">Memory empty.</li>';
  const today=new Date().toDateString();
  $("habitList").innerHTML=S.habits.map(h=>`<li><span class="grow">${esc(h.name)} — streak <b>${h.streak}</b></span>
   <button class="ghost fix" data-h="${h.id}" ${h.last===today?"disabled":""}>${h.last===today?"Done today ✓":"Mark today"}</button>
-  <button class="x" data-hx="${h.id}">×</button></li>`).join("")||'<li class="mut">No habits yet.</li>';
- $("goalList").innerHTML=S.goals.map(g=>`<li><span class="grow">🎯 ${esc(g.text)}</span><button class="x" data-gx="${g.id}">×</button></li>`).join("");
+  <button class="x" aria-label="Delete" data-hx="${h.id}">×</button></li>`).join("")||'<li class="mut">No habits yet.</li>';
+ $("goalList").innerHTML=S.goals.map(g=>`<li><span class="grow">🎯 ${esc(g.text)}</span><button class="x" aria-label="Delete" data-gx="${g.id}">×</button></li>`).join("");
  $("stTasks").textContent=S.tasks.filter(t=>!t.done).length;
  $("stMem").textContent=S.mem.length;
  $("stHabit").textContent=S.habits.reduce((a,h)=>Math.max(a,h.streak),0);
@@ -292,7 +325,7 @@ const TOOLS=[
 {id:"dedupe",name:"🧹 Dedupe lines",desc:"remove duplicate lines",run:t=>[...new Set(t.split("\n"))].join("\n")}];
 let selTool="words";
 function renderTools(){$("tools").innerHTML=TOOLS.map(t=>
-`<div class="tool ${t.id===selTool?"sel":""}" data-tool="${t.id}"><b>${t.name}</b><span>${t.desc}</span></div>`).join("");
+`<button type="button" class="tool ${t.id===selTool?"sel":""}" data-tool="${t.id}" aria-pressed="${t.id===selTool}"><b>${t.name}</b><span>${t.desc}</span></button>`).join("");
 document.querySelectorAll("[data-tool]").forEach(el=>el.onclick=()=>{selTool=el.dataset.tool;renderTools()})}
 async function runTool(){const t=TOOLS.find(x=>x.id===selTool);
  try{out("["+t.name+"]\n"+await t.run($("toolIn").value))}catch(e){out("Tool error: "+e.message)}}
@@ -312,6 +345,8 @@ function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(
 
 /* ---------- Command parser ---------- */
 const HELP=`E.D.I.T.H OS commands
+find <word>            search notes+tasks+memory+habits+goals+events
+undo / redo            Ctrl+Z / Ctrl+Shift+Z
 remember <text>        save to memory vault
 recall <word>          search memory
 forget <word>          delete matching memories
@@ -337,6 +372,10 @@ async function runCmd(raw){
  try{
   switch(verb){
    case "help":return out(HELP);
+   case "find":case "searchall":{const r=globalSearch(rest);
+    return out(r.length?r.map(x=>"["+x.type+"] "+x.text).join("\n"):"No matches anywhere for: "+rest)}
+   case "undo":return undo();
+   case "redo":return redo();
    case "remember":addMem(rest);return out("Saved to memory: "+rest);
    case "note":{const p=rest.split("|");addNote((p[0]||"Untitled").trim(),(p[1]||"").trim());return out("Note saved: "+(p[0]||"Untitled"))}
    case "notes":return out(S.notes.length?S.notes.map(n=>"• "+n.title).join("\n"):"No notes yet.");
@@ -402,10 +441,9 @@ function exportData(){
  out("Exported. Keep that file safe — it is your whole OS brain.");
 }
 $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
- f.text().then(t=>{const j=JSON.parse(t);
-  for(const k of["tasks","mem","habits","goals","notes","events","sessions"])if(Array.isArray(j[k]))S[k]=j[k];if(j.theme)S.theme=j.theme;
-  if(typeof j.focusMin==="number")S.focusMin=j.focusMin;
-  save();render();out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks.")})
+ f.text().then(async t=>{const j=JSON.parse(t);
+  if(j&&j.enc)applyImport(await decryptBackup(j,$("encPass").value));
+  else applyImport(j)})
  .catch(err=>out("Import failed: "+err.message))};
 
 
@@ -423,10 +461,10 @@ const addNote=(title,body)=>{if(title||body){S.notes.unshift({id:uid(),title:tit
 const addEvent=(date,title)=>{if(date&&title){S.events.push({id:uid(),date,title});S.events.sort((a,b)=>a.date.localeCompare(b.date));save();render()}};
 function renderNotes(){
  const q=($("noteQ")?$("noteQ").value:"").toLowerCase();
- const list=S.notes.filter(n=>(n.title+" "+n.body).toLowerCase().includes(q))
+ const list=S.notes.slice(0,500).filter(n=>(n.title+" "+n.body).toLowerCase().includes(q))
   .slice().sort((a,b)=>(b.pin-a.pin));
  $("noteList").innerHTML=list.map(n=>`<div class="note"><div class="row"><b class="grow">${n.pin?"📌 ":""}${esc(n.title)}</b>
- <button class="ghost fix" data-pin="${n.id}">${n.pin?"Unpin":"Pin"}</button><button class="x" data-nx="${n.id}">×</button></div>
+ <button class="ghost fix" data-pin="${n.id}">${n.pin?"Unpin":"Pin"}</button><button class="x" aria-label="Delete" data-nx="${n.id}">×</button></div>
  <div class="md">${md(n.body)}</div><small class="mut">${esc(n.when)}</small></div>`).join("")||'<p class="mut">No notes yet.</p>';
  document.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{S.notes=S.notes.filter(x=>x.id!==b.dataset.nx);save();render()});
  document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const n=S.notes.find(x=>x.id===b.dataset.pin);n.pin=!n.pin;save();render()});
@@ -442,12 +480,12 @@ function renderCal(){
  for(let d=1;d<=days;d++){
   const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
   const has=S.events.some(e=>e.date===ds);
-  h+=`<div class="day ${ds===today?"today":""} ${has?"has":""}" data-day="${ds}">${d}${has?" •":""}</div>`;
+  h+=`<button type="button" class="day ${ds===today?"today":""} ${has?"has":""}" data-day="${ds}" aria-label="${ds}${has?", has events":""}">${d}${has?" •":""}</button>`;
  }
  $("calGrid").innerHTML=h;
  document.querySelectorAll("[data-day]").forEach(el=>el.onclick=()=>{$("evDate").value=el.dataset.day;$("evTitle").focus()});
  const up=S.events.filter(e=>e.date>=today).slice(0,8);
- $("evList").innerHTML=up.map(e=>`<li><span class="grow"><b>${esc(e.date)}</b> ${esc(e.title)}</span><button class="x" data-ex="${e.id}">×</button></li>`).join("")||'<li class="mut">No upcoming events.</li>';
+ $("evList").innerHTML=up.map(e=>`<li><span class="grow"><b>${esc(e.date)}</b> ${esc(e.title)}</span><button class="x" aria-label="Delete" data-ex="${e.id}">×</button></li>`).join("")||'<li class="mut">No upcoming events.</li>';
  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{S.events=S.events.filter(x=>x.id!==b.dataset.ex);save();render()});
 }
 function statsText(){
@@ -509,8 +547,79 @@ const SHORTCUTS=`Shortcuts
 Ctrl/⌘+K   focus command bar
 Enter      run command
 Ctrl/⌘+S   export JSON backup
+Ctrl/⌘+Z   undo · Ctrl/⌘+Shift+Z redo
+/          global search · ↑/↓ command history
 Alt+1..6   pick agent (mentor builder guard writer analyst planner)
 ?          this list (when not typing)`;
+
+/* ---------- v3: validation, encrypted backup, global search ---------- */
+const str=(v,max)=>typeof v==="string"?v.slice(0,max||2000):"";
+const arr=(v,max)=>Array.isArray(v)?v.slice(0,max||5000):[];
+function cleanIds(list){const seen=new Set();for(const x of list){
+ if(!x.id||typeof x.id!=="string"||seen.has(x.id))x.id=uid();seen.add(x.id)}return list}
+function sanitizeImport(j){
+ if(!j||typeof j!=="object"||Array.isArray(j))throw new Error("not an E.D.I.T.H OS backup");
+ const o={};
+ o.tasks=cleanIds(arr(j.tasks).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,500),done:!!x.done})));
+ o.mem=cleanIds(arr(j.mem).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,2000),when:str(x.when,64)})));
+ o.habits=cleanIds(arr(j.habits).filter(x=>x&&str(x.name)).map(x=>({id:str(x.id,64),name:str(x.name,200),
+  streak:Math.min(100000,Math.max(0,parseInt(x.streak)||0)),last:str(x.last,40)})));
+ o.goals=cleanIds(arr(j.goals).filter(x=>x&&str(x.text)).map(x=>({id:str(x.id,64),text:str(x.text,500)})));
+ o.notes=cleanIds(arr(j.notes).filter(x=>x&&(str(x.title)||str(x.body))).map(x=>({id:str(x.id,64),
+  title:str(x.title,300)||"Untitled",body:str(x.body,50000),when:str(x.when,64),pin:!!x.pin})));
+ o.events=cleanIds(arr(j.events).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")&&str(x.title))
+  .map(x=>({id:str(x.id,64),date:x.date,title:str(x.title,300)})));
+ o.sessions=cleanIds(arr(j.sessions).filter(x=>x&&isFinite(+x.min)).map(x=>({id:str(x.id,64),
+  date:str(x.date,40),min:Math.min(1440,Math.max(0,+x.min))})));
+ o.focusMin=Math.min(1e7,Math.max(0,+j.focusMin||0));
+ o.theme=["dark","light","amber","violet"].includes(j.theme)?j.theme:"dark";
+ return o;
+}
+function applyImport(j){const o=sanitizeImport(j);Object.assign(S,o);applyTheme();save();render();
+ out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks, "+S.notes.length+" notes. Ctrl+Z undoes this import.")}
+const b64=b=>{const u=new Uint8Array(b);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){
+ const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},km,
+  {name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encryptBackup(pass){
+ if(!pass||pass.length<8)throw new Error("backup password needs at least 8 characters");
+ if(!crypto.subtle)throw new Error("WebCrypto needs a secure context (https or file:// in most browsers)");
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveKey(pass,salt);
+ const plain=JSON.stringify({app:"edith-os",v:3,exported:new Date().toISOString(),
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme});
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(plain));
+ return {app:"edith-os",v:3,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
+  salt:b64(salt),iv:b64(iv),data:b64(ct)};
+}
+async function decryptBackup(j,pass){
+ if(!j||j.enc!=="AES-GCM-256")throw new Error("not an encrypted E.D.I.T.H OS backup");
+ if(!pass)throw new Error("enter the backup password first");
+ const key=await deriveKey(pass,unb64(j.salt));
+ let pt;try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.data))}
+ catch(e){throw new Error("wrong password or corrupted backup")}
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+function globalSearch(q){
+ q=String(q||"").trim().toLowerCase();if(!q)return[];
+ const hit=t=>String(t||"").toLowerCase().includes(q),res=[];
+ for(const t of S.tasks)if(hit(t.text))res.push({type:"Task",text:t.text+(t.done?" (done)":"")});
+ for(const m of S.mem)if(hit(m.text))res.push({type:"Memory",text:m.text});
+ for(const n of S.notes)if(hit(n.title)||hit(n.body))res.push({type:"Note",text:n.title+" — "+n.body.slice(0,120)});
+ for(const hb of S.habits)if(hit(hb.name))res.push({type:"Habit",text:hb.name+" (streak "+hb.streak+")"});
+ for(const g of S.goals)if(hit(g.text))res.push({type:"Goal",text:g.text});
+ for(const e of S.events)if(hit(e.title)||hit(e.date))res.push({type:"Event",text:e.date+" "+e.title});
+ return res.slice(0,100);
+}
+function renderGlobal(){
+ const q=$("gq").value,res=globalSearch(q);
+ $("gResults").innerHTML=!q.trim()?"":res.length?res.map(r=>
+  `<li><span class="pill fix">${esc(r.type)}</span><span class="grow">${esc(r.text)}</span></li>`).join("")
+  :'<li class="mut">No matches anywhere.</li>';
+}
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
 
 /* ---------- Wire up ---------- */
 $("runBtn").onclick=()=>{runCmd($("cmd").value);$("cmd").value=""};
@@ -521,7 +630,7 @@ $("agentBtn").onclick=()=>deployAgent($("job").value.trim());
 $("job").addEventListener("keydown",e=>{if(e.key==="Enter")$("agentBtn").click()});
 $("taskBtn").onclick=()=>{addTask($("taskIn").value.trim());$("taskIn").value=""};
 $("memBtn").onclick=()=>{addMem($("memIn").value.trim());$("memIn").value=""};
-$("memQ").oninput=render;
+$("memQ").oninput=debounce(render,150);
 $("habitBtn").onclick=()=>{addHabit($("habitIn").value.trim());$("habitIn").value=""};
 $("goalBtn").onclick=()=>{addGoal($("goalIn").value.trim());$("goalIn").value=""};
 $("toolBtn").onclick=runTool;
@@ -532,16 +641,19 @@ $("focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft
  $("focusBtn").textContent="Start focus";showFocus()};
 $("voiceBtn").onclick=listen;
 $("speakBtn").onclick=()=>{S.speak=!S.speak;save();render();if(S.speak)say("Voice on. I am E.D.I.T.H OS.")};
-$("apiSave").onclick=()=>{S.api={url:$("apiUrl").value.trim(),model:$("apiModel").value.trim(),key:$("apiKey").value.trim()};
+$("apiSave").onclick=()=>{const url=$("apiUrl").value.trim();
+ if(url&&!/^https:\/\//i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url))
+  return out("API endpoint must be https:// (http only for localhost). Key not saved.");
+ S.api={url,model:$("apiModel").value.trim(),key:$("apiKey").value.trim()};
  save();toast("Settings saved locally");out(S.api.key?"Online brain armed: "+S.api.model+" via your endpoint. Agents now answer with the model.":
  "Saved. No key = offline briefs only.")};
 $("exportBtn").onclick=exportData;
 $("importBtn").onclick=()=>$("importFile").click();
 $("wipeBtn").onclick=()=>{if(confirm("Wipe ALL E.D.I.T.H OS data in this browser? Export first if unsure.")){
  for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme"])localStorage.removeItem("edithos:"+k);
- S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark"};applyTheme();render();out("Wiped clean. Fresh OS.")}};
+ undoStack.push(snap());S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark"};lastSnap=snap();applyTheme();render();out("Wiped. Ctrl+Z restores this session only — export first next time.");return;out("Wiped clean. Fresh OS.")}};
 $("noteBtn").onclick=()=>{addNote($("noteTitle").value.trim(),$("noteBody").value.trim());$("noteTitle").value="";$("noteBody").value="";toast("Note saved")};
-$("noteQ").oninput=renderNotes;
+$("noteQ").oninput=debounce(renderNotes,150);
 $("evBtn").onclick=()=>{addEvent($("evDate").value,$("evTitle").value.trim());$("evTitle").value=""};
 $("calPrev").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCal()};
 $("calNext").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCal()};
@@ -554,19 +666,45 @@ $("csvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t
  const rows=parseCSV(t);let n=0;
  for(const r of rows){if(r[0]==="type")continue;
   const title=(r[0]==="task"||r[0]==="note"||r[0]==="event")?r[1]:r[0];
-  if(title&&r[0]!=="note"&&r[0]!=="event"&&r[0]!=="focus"){addTask(title);n++}}
+  if(title&&r[0]!=="note"&&r[0]!=="event"&&r[0]!=="focus"){S.tasks.push({id:uid(),text:String(title).slice(0,500),done:false});n++}}save();render();
  out("Imported "+n+" tasks from CSV.")}).catch(err=>out("CSV import failed: "+err.message))};
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();exportData()}
  if(e.altKey&&/^[1-6]$/.test(e.key)){selAgent=AGENTS[+e.key-1].id;renderAgents();$("job").focus()}
  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
  if(e.key==="?"&&!typing)out(SHORTCUTS)});
+$("undoBtn").onclick=undo;
+$("gq").oninput=debounce(renderGlobal,150);
+$("gqBtn").onclick=renderGlobal;
+$("gq").addEventListener("keydown",e=>{if(e.key==="Enter")renderGlobal()});
+$("encExportBtn").onclick=async()=>{try{
+ const j=await encryptBackup($("encPass").value);
+ download("edith-os-encrypted-backup.json",JSON.stringify(j,null,2),"application/json");
+ out("Encrypted backup downloaded (AES-256-GCM). Keep the password separately — it cannot be recovered.");
+ }catch(e){out("Encrypted export failed: "+e.message)}};
+$("encImportBtn").onclick=()=>$("encFile").click();
+$("encFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(async t=>applyImport(await decryptBackup(JSON.parse(t),$("encPass").value)))
+ .catch(err=>out("Encrypted import failed: "+err.message))};
+let cmdHist=[],histIdx=-1;
+$("cmd").addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"&&cmdHist.length){e.preventDefault();histIdx=Math.max(0,histIdx-1);$("cmd").value=cmdHist[histIdx]||""}
+ if(e.key==="ArrowDown"&&cmdHist.length){e.preventDefault();histIdx=Math.min(cmdHist.length,histIdx+1);$("cmd").value=cmdHist[histIdx]||""}});
+const _runBtn=$("runBtn").onclick;
+$("runBtn").onclick=()=>{const v=$("cmd").value.trim();
+ if(v&&cmdHist[cmdHist.length-1]!==v)cmdHist.push(v);histIdx=cmdHist.length;_runBtn()};
+document.addEventListener("keydown",e=>{
+ const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}
+ if(e.key==="/"&&!typing){e.preventDefault();$("gq").focus()}
+ if(e.key==="Escape"&&typing)document.activeElement.blur()});
 applyTheme();
 function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  $("netPill").textContent=navigator.onLine?"online · offline core ready":"offline · core running";
  $("netPill").className="pill"+(navigator.onLine?"":" on")}
-setInterval(tick,1000);tick();
+let _lastMin="";setInterval(()=>{const m=new Date().getMinutes();if(m!==_lastMin){_lastMin=m;tick()}},5000);tick();
+window.addEventListener("online",tick);window.addEventListener("offline",tick);
 if(S.api){$("apiUrl").value=S.api.url||"";$("apiModel").value=S.api.model||"";$("apiKey").value=S.api.key||""}
-renderAgents();renderTools();render();showFocus();
+lastSnap=snap();renderAgents();renderTools();render();showFocus();
 </script>
 </body></html>
