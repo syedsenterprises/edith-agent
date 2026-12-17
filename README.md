@@ -80,3 +80,11 @@ MIT. See `LICENSE`.
 - Voice in/out via Web Speech API (browser support varies)
 - Optional: add your own OpenAI-compatible API key in Settings for full model answers. Key stays in your browser.
 - Export/import all data as JSON. Zero tracking, zero personal data baked in.
+
+### v2 additions
+- Notes with safe markdown rendering, search and pinning
+- Calendar month view with events (`event 2026-12-21 Stats exam`, `today`)
+- Pomodoro session log + 7-day focus chart and progress stats
+- Agent workflows: `workflow launch|decide|learn|sell <job>` chains agents in order
+- CSV export (tasks/notes/events/focus) and tasks CSV import; JSON export/import covers everything
+- 4 themes (dark/light/amber/violet), shortcuts: Ctrl+K, Ctrl+S export, Alt+1..6 agents, `?` help

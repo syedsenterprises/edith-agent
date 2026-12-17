@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E.D.I.T.H OS — Offline Command Center</title>
+<title>E.D.I.T.H OS v2 — Offline Command Center</title>
 <meta name="description" content="Single-file offline command center: agents, memory, tasks, focus, tools and voice. Your data stays in your browser.">
 <style>
 :root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(12,15,14,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5;background:var(--panel);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .logo{font-weight:800;letter-spacing:.14em}.logo b{color:var(--acc)}
 .pill{border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mut);font-size:12px}
 .pill.on{color:var(--acc);border-color:var(--acc)}
@@ -34,20 +34,36 @@ li:last-child{border:0}li .grow{flex:1}.done{text-decoration:line-through;color:
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:12px}
 footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}
+body[data-theme="light"]{--bg:#f4f1e8;--panel:#fffdf6;--panel2:#efe9da;--line:#d8cfba;--txt:#22271f;--mut:#6b7263;--acc:#0a7a55;--acc2:#b96a00}
+body[data-theme="amber"]{--bg:#171106;--panel:#211809;--panel2:#2b2010;--line:#453416;--txt:#f7ead2;--mut:#c2a878;--acc:#ffb454;--acc2:#2ee6a8}
+body[data-theme="violet"]{--bg:#100d1d;--panel:#19142c;--panel2:#221b3d;--line:#362c5c;--txt:#ece8ff;--mut:#a79fd0;--acc:#9d8cff;--acc2:#ffb454}
+select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:inherit}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal div{padding:7px 0;border-radius:8px;font-size:13px}.cal .dow{color:var(--mut);font-weight:700}
+.cal .day{cursor:pointer;border:1px solid transparent}.cal .day:hover{border-color:var(--acc)}
+.cal .today{background:var(--acc);color:#04241a;font-weight:800}.cal .has{border-color:var(--acc2)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}
+.bar{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bar i{display:block;background:var(--acc);border-radius:6px 6px 0 0;margin-bottom:4px;min-height:3px}
+.md h1{font-size:22px}.md h2{font-size:17px;letter-spacing:0;text-transform:none;color:var(--txt)}
+.md code{background:var(--panel2);padding:1px 5px;border-radius:5px}.md a{color:var(--acc)}
+.note{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
 </style></head><body>
-<header><div class="logo">E.D.I.T.H <b>OS</b></div>
+<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v2</small></div>
 <span class="pill on" id="netPill">offline core ready</span>
 <span class="pill" id="clock">--:--</span>
 <span class="pill">data stays in this browser</span>
 <span style="flex:1"></span>
+<select id="themeSel" class="fix" title="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="amber">Amber</option><option value="violet">Violet</option></select>
+<button class="ghost fix" id="keysBtn">⌨ Shortcuts</button>
 <button class="ghost fix" id="voiceBtn">🎙 Voice</button>
 <button class="ghost fix" id="speakBtn">🔊 Speak: off</button></header>
 <main>
 <section class="card span12"><h2>Command — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
 <div class="row"><input id="cmd" placeholder="Try: remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
 <button class="fix" id="runBtn">Run</button></div>
-<p class="mut" style="margin:8px 0 0">Commands: <b>remember / recall / forget · task / done / tasks · calc · focus · habit · goal · password · uuid · hash · json · words · convert · agent &lt;name&gt; &lt;job&gt; · export · help</b></p>
+<p class="mut" style="margin:8px 0 0">Commands: <b>remember · note · event 2026-12-21 Stats exam · today · stats · workflow launch &lt;job&gt; · theme amber · task · calc · focus · agent &lt;name&gt; &lt;job&gt; · csv · export · help</b></p>
 <div id="out" style="margin-top:12px">E.D.I.T.H OS ready. Offline core works with no account and no server.
 Pick an agent below, give it a job, or type help.</div></section>
 
@@ -84,6 +100,35 @@ Pick an agent below, give it a job, or type help.</div></section>
 <div class="row" style="margin-top:10px"><input id="goalIn" placeholder="Goal…"><button class="fix" id="goalBtn">Add goal</button></div>
 <ul id="goalList"></ul></section>
 
+<section class="card span8"><h2>Notes — markdown supported</h2>
+<div class="row"><input id="noteTitle" placeholder="Note title…"><button class="fix" id="noteBtn">Save note</button></div>
+<textarea id="noteBody" placeholder="# Heading&#10;Write in **markdown**. Saved locally." style="margin-top:8px"></textarea>
+<input id="noteQ" placeholder="Search notes…" style="margin-top:8px">
+<div id="noteList" style="margin-top:10px"></div></section>
+
+<section class="card span4"><h2>Calendar</h2>
+<div class="row"><button class="ghost fix" id="calPrev">‹</button><b id="calTitle" style="text-align:center;padding-top:10px"></b><button class="ghost fix" id="calNext">›</button></div>
+<div class="cal" id="calGrid" style="margin-top:10px"></div>
+<input type="date" id="evDate" style="margin-top:10px">
+<div class="row" style="margin-top:8px"><input id="evTitle" placeholder="Event title…"><button class="fix" id="evBtn">Add</button></div>
+<ul id="evList"></ul></section>
+
+<section class="card span6"><h2>Pomodoro &amp; progress charts</h2>
+<div class="stat"><span>Focus sessions</span><b id="stSessions">0</b></div>
+<div class="stat"><span>Focus today (min)</span><b id="stToday">0</b></div>
+<div class="stat"><span>Tasks completed</span><b id="stDone">0</b></div>
+<div class="stat"><span>Notes / events</span><b id="stNotes">0</b></div>
+<p class="mut" style="margin:10px 0 0">Focus minutes — last 7 days</p><div class="bars" id="focusBars"></div></section>
+
+<section class="card span6"><h2>Agent workflows — chain of agents</h2>
+<div class="row"><select id="wfSel">
+<option value="launch">Launch: Planner → Builder → Writer → Guard</option>
+<option value="decide">Decide: Analyst → Guard → Mentor</option>
+<option value="learn">Learn: Mentor → Planner → Analyst</option>
+<option value="sell">Sell: Writer → Analyst → Guard</option></select></div>
+<div class="row" style="margin-top:8px"><input id="wfJob" placeholder="Workflow job…"><button class="fix" id="wfBtn">Run workflow</button></div>
+<p class="mut">Each agent adds its section in order. With your API key set, every step uses the real model; offline, structured briefs. Nothing leaves the browser in offline mode.</p></section>
+
 <section class="card span12"><h2>Settings — optional online brain + your data</h2>
 <div class="row">
 <input id="apiUrl" placeholder="API endpoint (OpenAI-compatible)">
@@ -94,6 +139,9 @@ Pick an agent below, give it a job, or type help.</div></section>
 <button class="ghost" id="exportBtn">Export all data (JSON)</button>
 <button class="ghost" id="importBtn">Import data</button>
 <input type="file" id="importFile" accept=".json" hidden>
+<button class="ghost" id="csvBtn">Export CSV (tasks+notes+focus)</button>
+<button class="ghost" id="csvImportBtn">Import tasks CSV</button>
+<input type="file" id="csvFile" accept=".csv" hidden>
 <button class="warn" id="wipeBtn">Wipe everything</button></div>
 <p class="mut">No account. No tracking. No server. Export regularly — clearing browser data clears E.D.I.T.H OS.</p></section>
 </main>
@@ -105,8 +153,9 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("edithos:"+k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem("edithos:"+k,JSON.stringify(v))}catch(e){}}};
 let S={tasks:store.get("tasks",[]),mem:store.get("mem",[]),habits:store.get("habits",[]),
-goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api",{}),speak:store.get("speak",false)};
-const save=()=>{for(const k of["tasks","mem","habits","goals","focusMin","api","speak"])store.set(k,S[k])};
+goals:store.get("goals",[]),focusMin:store.get("focusMin",0),api:store.get("api",{}),speak:store.get("speak",false),
+notes:store.get("notes",[]),events:store.get("events",[]),sessions:store.get("sessions",[]),theme:store.get("theme","dark")};
+const save=()=>{for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme"])store.set(k,S[k])};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
@@ -130,20 +179,22 @@ let selAgent="mentor";
 function renderAgents(){$("agents").innerHTML=AGENTS.map(a=>
 `<div class="agent ${a.id===selAgent?"sel":""}" data-a="${a.id}"><b>${a.name}</b><span>${a.desc}</span></div>`).join("");
 document.querySelectorAll(".agent").forEach(el=>el.onclick=()=>{selAgent=el.dataset.a;renderAgents();$("job").focus()})}
-async function deployAgent(job){
- const a=AGENTS.find(x=>x.id===selAgent)||AGENTS[0];
- if(!job)return out("Give "+a.name+" a job first.");
+async function agentAnswer(a,job){
  if(S.api&&S.api.url&&S.api.key&&S.api.model){
-  out(a.name+" thinking…");
   try{
    const r=await fetch(S.api.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.api.key},
     body:JSON.stringify({model:S.api.model,messages:[{role:"system",content:"You are E.D.I.T.H OS. "+a.sys},{role:"user",content:job}]})});
    const j=await r.json();
    const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   return out(txt?("["+a.name+"]\n"+txt):("API error: "+JSON.stringify(j).slice(0,300)));
-  }catch(e){return out("Online brain unreachable ("+e.message+"). Offline brief:\n"+offlineBrief(a,job))}
+   return txt?("["+a.name+"]\n"+txt):("API error: "+JSON.stringify(j).slice(0,300));
+  }catch(e){return "Online brain unreachable ("+e.message+"). Offline brief:\n"+offlineBrief(a,job)}
  }
- out(offlineBrief(a,job));
+ return offlineBrief(a,job);
+}
+async function deployAgent(job){
+ const a=AGENTS.find(x=>x.id===selAgent)||AGENTS[0];
+ if(!job)return out("Give "+a.name+" a job first.");
+ out(a.name+" thinking…");out(await agentAnswer(a,job));
 }
 function offlineBrief(a,job){
  return "["+a.name+" — offline brief]\nJob: "+job+"\n\nPlan:\n"+
@@ -216,6 +267,7 @@ function render(){
   const h=S.habits.find(x=>x.id===b.dataset.h);
   const y=new Date(Date.now()-864e5).toDateString();
   h.streak=(h.last===y)?h.streak+1:1;h.last=today;save();render();toast(h.name+" streak "+h.streak)});
+ renderNotes();renderCal();renderStats();
 }
 const addTask=t=>{if(t){S.tasks.push({id:uid(),text:t,done:false});save();render()}};
 const addMem=t=>{if(t){S.mem.push({id:uid(),text:t,when:new Date().toLocaleString()});save();render()}};
@@ -235,6 +287,8 @@ const TOOLS=[
 {id:"uuid",name:"🆔 UUID",desc:"unique id",run:()=>crypto.randomUUID?crypto.randomUUID():uid()+"-"+uid()},
 {id:"case",name:"🔠 Title Case",desc:"fix capitalisation",run:t=>t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())},
 {id:"slug",name:"🔗 Slug",desc:"url-safe text",run:t=>t.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")},
+{id:"md",name:"📄 Markdown",desc:"render markdown safely",run:t=>{const d=document.createElement("div");d.innerHTML=md(t);return d.textContent}},
+{id:"csv",name:"📊 CSV check",desc:"rows · columns · header",run:t=>{const r=parseCSV(t);return r.length+" rows · "+(r[0]?r[0].length:0)+" columns\nHeader: "+(r[0]||[]).join(" | ")}},
 {id:"dedupe",name:"🧹 Dedupe lines",desc:"remove duplicate lines",run:t=>[...new Set(t.split("\n"))].join("\n")}];
 let selTool="words";
 function renderTools(){$("tools").innerHTML=TOOLS.map(t=>
@@ -251,7 +305,7 @@ function startFocus(min){if(min){focusTotal=min;focusLeft=min*60}
  clearInterval(focusTimer);$("focusBtn").textContent="Pause";
  focusTimer=setInterval(()=>{focusLeft--;showFocus();
   if(focusLeft<=0){clearInterval(focusTimer);focusTimer=null;$("focusBtn").textContent="Start focus";
-   S.focusMin+=focusTotal;save();render();out("Focus complete. "+focusTotal+" minutes logged. Rest 5.");beep()}},1000);showFocus()}
+   S.focusMin+=focusTotal;S.sessions.push({id:uid(),date:new Date().toISOString(),min:focusTotal});save();render();out("Focus complete. "+focusTotal+" minutes logged. Rest 5.");beep()}},1000);showFocus()}
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();
  const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
  o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.6)}catch(e){}}
@@ -269,7 +323,13 @@ focus <minutes>        start focus timer
 habit <name>           add habit       goal <text> = add goal
 agent <name> <job>     mentor builder guard writer analyst planner
 password · uuid · hash <text> · json <text> · words <text>
-export                 download all your data
+note <title> | <body>  save note      notes = list
+event YYYY-MM-DD <t>   add event      today = today's events
+workflow launch <job>  launch decide learn sell
+theme dark|light|amber|violet
+stats                  focus/task/note totals
+csv                    download CSV export
+export                 download all your data (JSON)
 help                   this list`;
 async function runCmd(raw){
  const s=(raw||"").trim();if(!s)return;
@@ -277,7 +337,17 @@ async function runCmd(raw){
  try{
   switch(verb){
    case "help":return out(HELP);
-   case "remember":case "note":addMem(rest);return out("Saved to memory: "+rest);
+   case "remember":addMem(rest);return out("Saved to memory: "+rest);
+   case "note":{const p=rest.split("|");addNote((p[0]||"Untitled").trim(),(p[1]||"").trim());return out("Note saved: "+(p[0]||"Untitled"))}
+   case "notes":return out(S.notes.length?S.notes.map(n=>"• "+n.title).join("\n"):"No notes yet.");
+   case "event":{const m=rest.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);if(!m)return out("Use: event 2026-12-21 Stats exam");
+    addEvent(m[1],m[2]);return out("Event added: "+m[1]+" — "+m[2])}
+   case "today":{const d=new Date().toISOString().slice(0,10);const ev=S.events.filter(e=>e.date===d);
+    return out(ev.length?ev.map(e=>"• "+e.title).join("\n"):"No events today ("+d+").")}
+   case "theme":return setTheme(rest.toLowerCase()),out("Theme: "+S.theme);
+   case "stats":return out(statsText());
+   case "csv":return exportCSV();
+   case "workflow":{const p=rest.indexOf(" ");return runWorkflow(p<0?rest:rest.slice(0,p),p<0?"":rest.slice(p+1))}
    case "recall":case "search":{const hits=S.mem.filter(m=>m.text.toLowerCase().includes(rest.toLowerCase()));
     return out(hits.length?hits.map(m=>"• "+m.text+" ("+m.when+")").join("\n"):"Nothing in memory for: "+rest)}
    case "forget":{const n=S.mem.length;S.mem=S.mem.filter(m=>!m.text.toLowerCase().includes(rest.toLowerCase()));
@@ -326,17 +396,121 @@ function listen(){
 /* ---------- Data ---------- */
 function exportData(){
  const blob=new Blob([JSON.stringify({app:"edith-os",v:1,exported:new Date().toISOString(),
-  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin},null,2)],{type:"application/json"});
+  tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="edith-os-backup.json";a.click();URL.revokeObjectURL(a.href);
  out("Exported. Keep that file safe — it is your whole OS brain.");
 }
 $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(t=>{const j=JSON.parse(t);
-  for(const k of["tasks","mem","habits","goals"])if(Array.isArray(j[k]))S[k]=j[k];
+  for(const k of["tasks","mem","habits","goals","notes","events","sessions"])if(Array.isArray(j[k]))S[k]=j[k];if(j.theme)S.theme=j.theme;
   if(typeof j.focusMin==="number")S.focusMin=j.focusMin;
   save();render();out("Imported ✓ "+S.mem.length+" memories, "+S.tasks.length+" tasks.")})
  .catch(err=>out("Import failed: "+err.message))};
+
+
+/* ---------- v2: notes, calendar, stats, markdown, CSV, themes, workflows ---------- */
+function md(t){
+ let h=esc(t);
+ h=h.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
+ h=h.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
+ h=h.replace(/`([^`]+)`/g,"<code>$1</code>");
+ h=h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ h=h.replace(/^- (.*)$/gm,"• $1");
+ return h.replace(/\n/g,"<br>");
+}
+const addNote=(title,body)=>{if(title||body){S.notes.unshift({id:uid(),title:title||"Untitled",body:body||"",when:new Date().toLocaleString(),pin:false});save();render()}};
+const addEvent=(date,title)=>{if(date&&title){S.events.push({id:uid(),date,title});S.events.sort((a,b)=>a.date.localeCompare(b.date));save();render()}};
+function renderNotes(){
+ const q=($("noteQ")?$("noteQ").value:"").toLowerCase();
+ const list=S.notes.filter(n=>(n.title+" "+n.body).toLowerCase().includes(q))
+  .slice().sort((a,b)=>(b.pin-a.pin));
+ $("noteList").innerHTML=list.map(n=>`<div class="note"><div class="row"><b class="grow">${n.pin?"📌 ":""}${esc(n.title)}</b>
+ <button class="ghost fix" data-pin="${n.id}">${n.pin?"Unpin":"Pin"}</button><button class="x" data-nx="${n.id}">×</button></div>
+ <div class="md">${md(n.body)}</div><small class="mut">${esc(n.when)}</small></div>`).join("")||'<p class="mut">No notes yet.</p>';
+ document.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{S.notes=S.notes.filter(x=>x.id!==b.dataset.nx);save();render()});
+ document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const n=S.notes.find(x=>x.id===b.dataset.pin);n.pin=!n.pin;save();render()});
+}
+let calCursor=new Date();calCursor.setDate(1);
+function renderCal(){
+ const y=calCursor.getFullYear(),mo=calCursor.getMonth();
+ $("calTitle").textContent=calCursor.toLocaleString([],{month:"long",year:"numeric"});
+ const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+ const today=new Date().toISOString().slice(0,10);
+ let h=["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="dow">${d}</div>`).join("");
+ for(let i=0;i<first;i++)h+="<div></div>";
+ for(let d=1;d<=days;d++){
+  const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const has=S.events.some(e=>e.date===ds);
+  h+=`<div class="day ${ds===today?"today":""} ${has?"has":""}" data-day="${ds}">${d}${has?" •":""}</div>`;
+ }
+ $("calGrid").innerHTML=h;
+ document.querySelectorAll("[data-day]").forEach(el=>el.onclick=()=>{$("evDate").value=el.dataset.day;$("evTitle").focus()});
+ const up=S.events.filter(e=>e.date>=today).slice(0,8);
+ $("evList").innerHTML=up.map(e=>`<li><span class="grow"><b>${esc(e.date)}</b> ${esc(e.title)}</span><button class="x" data-ex="${e.id}">×</button></li>`).join("")||'<li class="mut">No upcoming events.</li>';
+ document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{S.events=S.events.filter(x=>x.id!==b.dataset.ex);save();render()});
+}
+function statsText(){
+ const today=new Date().toISOString().slice(0,10);
+ const todayMin=S.sessions.filter(x=>x.date.slice(0,10)===today).reduce((a,x)=>a+x.min,0);
+ return "Focus: "+S.focusMin+" min total · "+todayMin+" today · "+S.sessions.length+" sessions\n"+
+ "Tasks: "+S.tasks.filter(t=>t.done).length+" done / "+S.tasks.filter(t=>!t.done).length+" open\n"+
+ "Notes "+S.notes.length+" · Events "+S.events.length+" · Memories "+S.mem.length+" · Habits "+S.habits.length;
+}
+function renderStats(){
+ const today=new Date().toISOString().slice(0,10);
+ $("stSessions").textContent=S.sessions.length;
+ $("stToday").textContent=S.sessions.filter(x=>x.date.slice(0,10)===today).reduce((a,x)=>a+x.min,0);
+ $("stDone").textContent=S.tasks.filter(t=>t.done).length;
+ $("stNotes").textContent=S.notes.length+" / "+S.events.length;
+ let days=[];
+ for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);const ds=d.toISOString().slice(0,10);
+  days.push({label:d.toLocaleDateString([],{weekday:"narrow"}),min:S.sessions.filter(x=>x.date.slice(0,10)===ds).reduce((a,x)=>a+x.min,0)})}
+ const max=Math.max(1,...days.map(d=>d.min));
+ $("focusBars").innerHTML=days.map(d=>`<div class="bar"><i style="height:${Math.round(d.min/max*78)}px"></i>${d.label}<br>${d.min}m</div>`).join("");
+}
+function parseCSV(t){
+ const rows=[];let row=[],cell="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;
+  else if(c===","){row.push(cell);cell=""}
+  else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+  else if(c!=="\r")cell+=c}
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+const csvCell=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+function download(name,text,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function exportCSV(){
+ let c="type,title,detail,date,done\n";
+ for(const t of S.tasks)c+=["task",t.text,"","",t.done].map(csvCell).join(",")+"\n";
+ for(const n of S.notes)c+=["note",n.title,n.body,n.when,""].map(csvCell).join(",")+"\n";
+ for(const e of S.events)c+=["event",e.title,"",e.date,""].map(csvCell).join(",")+"\n";
+ for(const x of S.sessions)c+=["focus",x.min+" min","",x.date,""].map(csvCell).join(",")+"\n";
+ download("edith-os-export.csv",c,"text/csv");out("CSV exported: tasks, notes, events, focus sessions.");
+}
+const WORKFLOWS={launch:["planner","builder","writer","guard"],decide:["analyst","guard","mentor"],
+ learn:["mentor","planner","analyst"],sell:["writer","analyst","guard"]};
+async function runWorkflow(name,job){
+ const chain=WORKFLOWS[(name||"").toLowerCase()];
+ if(!chain)return out("Workflows: "+Object.keys(WORKFLOWS).join(", ")+"\nUse: workflow launch <job>");
+ if(!job)return out("Give the "+name+" workflow a job.");
+ out("Workflow "+name+" running: "+chain.join(" → ")+" …");
+ let parts=["[Workflow: "+name+"] Job: "+job];
+ for(const id of chain){const a=AGENTS.find(x=>x.id===id);parts.push(await agentAnswer(a,job))}
+ out(parts.join("\n\n———\n\n"));
+}
+function applyTheme(){document.body.dataset.theme=S.theme||"dark";$("themeSel").value=S.theme||"dark"}
+function setTheme(t){if(!["dark","light","amber","violet"].includes(t))t="dark";S.theme=t;save();applyTheme()}
+const SHORTCUTS=`Shortcuts
+Ctrl/⌘+K   focus command bar
+Enter      run command
+Ctrl/⌘+S   export JSON backup
+Alt+1..6   pick agent (mentor builder guard writer analyst planner)
+?          this list (when not typing)`;
 
 /* ---------- Wire up ---------- */
 $("runBtn").onclick=()=>{runCmd($("cmd").value);$("cmd").value=""};
@@ -364,8 +538,30 @@ $("apiSave").onclick=()=>{S.api={url:$("apiUrl").value.trim(),model:$("apiModel"
 $("exportBtn").onclick=exportData;
 $("importBtn").onclick=()=>$("importFile").click();
 $("wipeBtn").onclick=()=>{if(confirm("Wipe ALL E.D.I.T.H OS data in this browser? Export first if unsure.")){
- for(const k of["tasks","mem","habits","goals","focusMin","api","speak"])localStorage.removeItem("edithos:"+k);
- S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false};render();out("Wiped clean. Fresh OS.")}};
+ for(const k of["tasks","mem","habits","goals","focusMin","api","speak","notes","events","sessions","theme"])localStorage.removeItem("edithos:"+k);
+ S={tasks:[],mem:[],habits:[],goals:[],focusMin:0,api:{},speak:false,notes:[],events:[],sessions:[],theme:"dark"};applyTheme();render();out("Wiped clean. Fresh OS.")}};
+$("noteBtn").onclick=()=>{addNote($("noteTitle").value.trim(),$("noteBody").value.trim());$("noteTitle").value="";$("noteBody").value="";toast("Note saved")};
+$("noteQ").oninput=renderNotes;
+$("evBtn").onclick=()=>{addEvent($("evDate").value,$("evTitle").value.trim());$("evTitle").value=""};
+$("calPrev").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCal()};
+$("calNext").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCal()};
+$("wfBtn").onclick=()=>runWorkflow($("wfSel").value,$("wfJob").value.trim());
+$("themeSel").onchange=e=>setTheme(e.target.value);
+$("keysBtn").onclick=()=>out(SHORTCUTS);
+$("csvBtn").onclick=exportCSV;
+$("csvImportBtn").onclick=()=>$("csvFile").click();
+$("csvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+ const rows=parseCSV(t);let n=0;
+ for(const r of rows){if(r[0]==="type")continue;
+  const title=(r[0]==="task"||r[0]==="note"||r[0]==="event")?r[1]:r[0];
+  if(title&&r[0]!=="note"&&r[0]!=="event"&&r[0]!=="focus"){addTask(title);n++}}
+ out("Imported "+n+" tasks from CSV.")}).catch(err=>out("CSV import failed: "+err.message))};
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();exportData()}
+ if(e.altKey&&/^[1-6]$/.test(e.key)){selAgent=AGENTS[+e.key-1].id;renderAgents();$("job").focus()}
+ const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if(e.key==="?"&&!typing)out(SHORTCUTS)});
+applyTheme();
 function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  $("netPill").textContent=navigator.onLine?"online · offline core ready":"offline · core running";
  $("netPill").className="pill"+(navigator.onLine?"":" on")}
