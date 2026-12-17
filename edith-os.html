@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="E.D.I.T.H OS">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c0f0e'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='bold' fill='%232ee6a8' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href='data:application/manifest+json,{"name":"E.D.I.T.H OS","short_name":"EDITH OS","description":"Single-file offline command center. Your data stays in your browser.","display":"standalone","background_color":"%230c0f0e","theme_color":"%230c0f0e","start_url":".","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230c0f0e%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2758%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27%232ee6a8%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'>
-<title>E.D.I.T.H OS v5 — Offline Command Center</title>
-<meta name="description" content="Single-file offline command center: agents, memory, tasks, finance, journal, habit heatmap, weekly review, command palette, flashcards, focus, dev tools and voice. Your data stays in your browser.">
+<title>E.D.I.T.H OS v6 — Offline Command Center</title>
+<meta name="description" content="Single-file offline command center: agents, memory, tasks, finance, journal, study planner, flashcard import, backup health check, print view, habit heatmap, weekly review, command palette, flashcards, focus, dev tools and voice. Your data stays in your browser.">
 <style>
 :root{--bg:#0c0f0e;--panel:#141917;--panel2:#1a201d;--line:#26302b;--txt:#e8f0ec;--mut:#93a69c;--acc:#2ee6a8;--acc2:#ffb454;--bad:#ff6b6b;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -80,9 +80,14 @@ body[data-theme="light"] .heat i.h1{background:#bbf7d0}body[data-theme="light"] 
 .pal-box li.sel{background:var(--panel2);outline:1px solid var(--acc)}
 .pal-box li small{color:var(--mut)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#04241a;font-weight:700;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+@media print{header button,header select,#palette,#toast,.skip,footer,button,input,textarea,select{display:none!important}
+body{background:#fff;color:#000}main{display:block;max-width:none;padding:0}
+.card{border:0;border-bottom:1px solid #ccc;border-radius:0;background:#fff;color:#000;break-inside:avoid;padding:12px 0}
+#out,.mono,.flash,.sub,.note{background:#fff;color:#000;border-color:#ccc}
+.mut,h2{color:#444}a{color:#000}}
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v5</small></div>
+<header><div class="logo">E.D.I.T.H <b>OS</b> <small>v6</small></div>
 <span class="pill on" id="netPill">offline core ready</span>
 <span class="pill" id="clock">--:--</span>
 <span class="pill">data stays in this browser</span>
@@ -96,7 +101,8 @@ body[data-theme="light"] .heat i.h1{background:#bbf7d0}body[data-theme="light"] 
 <button type="button" class="ghost fix" id="undoBtn" aria-label="Undo last change (Ctrl+Z)">↩ Undo</button>
 <button type="button" class="ghost fix" id="keysBtn">⌨ Shortcuts</button>
 <button class="ghost fix" id="voiceBtn">🎙 Voice</button>
-<button class="ghost fix" id="speakBtn">🔊 Speak: off</button></header>
+<button class="ghost fix" id="speakBtn">🔊 Speak: off</button>
+<button type="button" class="ghost fix" id="printBtn" aria-label="Print clean view">🖨 Print</button></header>
 <main id="main">
 <section class="card span12"><h2><span data-i18n="command">Command</span> — type or speak · <kbd>Ctrl</kbd>+<kbd>K</kbd></h2>
 <div class="row"><input id="cmd" aria-label="Command" placeholder="Try: find exam · remember buy seeds · task call bank · calc 18% of 45000 · focus 25 · agent guard check this offer" autocomplete="off">
@@ -191,6 +197,8 @@ Pick an agent below, give it a job, or type help.</div></section>
 <button type="button" class="ghost" data-grade="easy">Easy <kbd>4</kbd></button></div>
 <input id="cardQ" type="search" aria-label="Search flashcards" placeholder="Search cards / decks…" style="margin-top:10px">
 <ul id="cardList"></ul>
+<textarea id="cardImport" aria-label="Bulk import flashcards, one per line: front | back | deck" placeholder="Bulk import — one card per line:&#10;Capital of France? | Paris | geography&#10;H2O is? | Water | science" style="margin-top:10px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" class="ghost" id="importCardsBtn">Import cards (dedupes automatically)</button></div>
 <p class="mut">SM-2 style scheduling: Again requeues today, Good/Easy stretch the interval by your ease factor. Command: <b>card Capital of France? | Paris | geography</b> · <b>review</b> = due count.</p></section>
 
 <section class="card span6" aria-label="Finance tracker"><h2><span data-i18n="finance">Finance</span> — income, expenses, balance</h2>
@@ -237,6 +245,20 @@ Pick an agent below, give it a job, or type help.</div></section>
 <input id="bmQ" type="search" aria-label="Search bookmarks" placeholder="Search title / url / tag…" style="margin-top:8px">
 <ul id="bmList"></ul>
 <p class="mut">Command: <b>bookmark Title | https://example.com | tag1, tag2</b> · <b>bookmarks</b> lists them. Only http/https links are accepted.</p></section>
+
+<section class="card span6" aria-label="Study planner"><h2>Study planner — exam countdown plan</h2>
+<div class="row"><input type="date" id="studyDate" aria-label="Exam date" style="flex:0 1 170px">
+<input id="studyMins" type="number" min="15" max="720" step="15" value="120" aria-label="Study minutes per day" style="flex:0 1 130px" title="Minutes per day"></div>
+<textarea id="studyTopics" aria-label="Topics, one per line or comma separated" placeholder="Topics — one per line (or comma separated):&#10;Algebra&#10;Trigonometry&#10;Probability" style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="studyBtn">Build plan</button>
+<button type="button" class="ghost" id="studySaveBtn">Save as note + tasks</button></div>
+<div class="mono" id="studyOut" style="margin-top:10px" aria-live="polite">Pick the exam date, list topics, get a day-by-day plan. The day before the exam is reserved for revision. Command: <b>study 2026-12-25 Algebra, Trigonometry</b></div></section>
+
+<section class="card span6" aria-label="Backup health check"><h2>Backup health check</h2>
+<div class="row"><button type="button" id="healthBtn">Run health check</button>
+<button type="button" class="ghost" id="printBtn2">🖨 Print clean view</button></div>
+<div class="mono" id="healthOut" style="margin-top:10px" aria-live="polite">Checks record counts, storage size, backup age, duplicate flashcards and overdue reviews — all locally. Command: <b>health</b> · <b>print</b></div>
+<p class="mut">Your data lives only in this browser. Export a backup before clearing browser data or switching devices.</p></section>
 
 <section class="card span12" aria-label="Weekly review"><h2><span data-i18n="weekly">Weekly review</span> — generated from your last 7 days</h2>
 <div class="row"><button type="button" class="fix" id="weeklyBtn">Generate weekly review</button>
@@ -540,6 +562,9 @@ bookmark T | URL | tags  add bookmark  bookmarks = list
 regex \d+ in <text>    test a pattern  cron 0 9 * * 1-5 = explain
 convert 100 usd to inr offline reference rates (editable, not live)
 backup                 when was your last export?
+study YYYY-MM-DD A, B  study plan to exam day (last day = revision)
+health                 backup/storage health check · print = clean print view
+importcards            bulk flashcard import box (front | back | deck)
 theme dark|light|amber|violet
 stats                  focus/task/note totals
 csv                    download CSV export
@@ -612,6 +637,14 @@ async function runCmd(raw){
    case "lang":{if(!setLang(rest.toLowerCase()))return out("Languages: lang en · lang hi · lang ur · lang te");
     return out("Interface language: "+S.lang+" (labels only — your data is untouched)")}
    case "backup":return out(backupText());
+   case "health":case "checkup":{const h=healthText();const el=$("healthOut");if(el)el.textContent=h;return out(h)}
+   case "print":window.print();return out("Print view opened — controls hidden, content only.");
+   case "importcards":{const el=$("cardImport");el.scrollIntoView({block:"center"});el.focus();
+    return out("Paste cards, one per line: front | back | deck — then Import. Duplicates are skipped.")}
+   case "study":{const m=rest.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);
+    if(!m)return out("Use: study 2026-12-25 Algebra, Trigonometry, Probability");
+    const plan=studyPlanText(m[1],m[2].split(/[,\n]/));
+    const el=$("studyOut");if(el)el.textContent=plan;return out(plan)}
    case "journal":{if(!rest){const j=S.journal.slice(0,7);
      return out(j.length?j.map(x=>"• "+x.date+(x.mood?" "+x.mood:"")+" — "+x.body.slice(0,140)).join("\n"):"No journal entries yet. journal <text> starts today.")}
     addJournal(new Date().toISOString().slice(0,10),"",rest);
@@ -646,7 +679,7 @@ function listen(){
 
 /* ---------- Data ---------- */
 function exportData(){
- const blob=new Blob([JSON.stringify({app:"edith-os",v:5,exported:new Date().toISOString(),
+ const blob=new Blob([JSON.stringify({app:"edith-os",v:6,exported:new Date().toISOString(),
   tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,income:S.income,rates:S.rates,cur:S.cur,lang:S.lang},null,2)],{type:"application/json"});
  S.lastExport=Date.now();save();renderBackup();
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
@@ -827,10 +860,10 @@ async function encryptBackup(pass){
  if(!crypto.subtle)throw new Error("WebCrypto needs a secure context (https or file:// in most browsers)");
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await deriveKey(pass,salt);
- const plain=JSON.stringify({app:"edith-os",v:5,exported:new Date().toISOString(),
+ const plain=JSON.stringify({app:"edith-os",v:6,exported:new Date().toISOString(),
   tasks:S.tasks,mem:S.mem,habits:S.habits,goals:S.goals,focusMin:S.focusMin,notes:S.notes,events:S.events,sessions:S.sessions,theme:S.theme,cards:S.cards,expenses:S.expenses,journal:S.journal,bookmarks:S.bookmarks,income:S.income,rates:S.rates,cur:S.cur,lang:S.lang});
  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(plain));
- return {app:"edith-os",v:5,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
+ return {app:"edith-os",v:6,enc:"AES-GCM-256",kdf:"PBKDF2-SHA-256",iterations:210000,
   salt:b64(salt),iv:b64(iv),data:b64(ct)};
 }
 async function decryptBackup(j,pass){
@@ -1262,6 +1295,10 @@ function fuzzyScore(q,text){q=String(q||"").toLowerCase().trim();text=String(tex
  return score}
 function paletteItems(){const items=[
  {label:"Weekly review",hint:"generate from last 7 days",cmd:"weekly"},
+ {label:"Study planner",hint:"exam date + topics = day-by-day plan",focus:"studyTopics"},
+ {label:"Import flashcards",hint:"bulk: front | back | deck",focus:"cardImport"},
+ {label:"Backup health check",hint:"counts, storage, backup age, dupes",cmd:"health"},
+ {label:"Print clean view",hint:"content only, no controls",cmd:"print"},
  {label:"Finance totals",hint:"income − expenses · balance",cmd:"finance"},
  {label:"Log income",hint:"earn 5000 salary",focus:"incAmt"},
  {label:"Log expense",hint:"spend 250 food lunch",focus:"expAmt"},
@@ -1336,6 +1373,100 @@ $("palQ").addEventListener("keydown",e=>{
 $("palette").addEventListener("click",e=>{if(e.target===$("palette"))closePalette()});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&!$("palette").hidden)closePalette()});
+/* ---------- v6: study planner, flashcard import, backup health, print ---------- */
+function parseCardImport(text,existing){
+ const seen=new Set((existing||[]).map(c=>String(c.front||c).trim().toLowerCase()));
+ const cards=[];let skipped=0,dupes=0;
+ for(const raw of String(text||"").split(/\r?\n/)){
+  const line=raw.trim();if(!line||line.startsWith("#"))continue;
+  const parts=line.includes("\t")?line.split("\t"):line.includes("|")?line.split("|"):line.split("::");
+  const front=(parts[0]||"").trim(),back=(parts[1]||"").trim(),deck=(parts[2]||"").trim();
+  if(!front||!back){skipped++;continue}
+  const key=front.toLowerCase();
+  if(seen.has(key)){dupes++;continue}
+  seen.add(key);
+  if(cards.length>=500){skipped++;continue}
+  cards.push({front:front.slice(0,1000),back:back.slice(0,2000),deck:deck.slice(0,80)})}
+ return {cards,skipped,dupes}}
+function importCards(text){
+ const r=parseCardImport(text,S.cards);
+ for(const c of r.cards)S.cards.push({id:uid(),front:c.front,back:c.back,deck:c.deck,
+  ease:2.5,interval:0,reps:0,due:Date.now()});
+ if(r.cards.length){save();render()}
+ return r}
+function studyPlan(examDate,topics,todayIso,minsPerDay){
+ const clean=[...new Set((topics||[]).map(t=>String(t).trim()).filter(Boolean))].slice(0,50);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(examDate||""))throw new Error("Use a date like 2026-12-25");
+ if(!clean.length)throw new Error("List at least one topic");
+ const today=todayIso||new Date().toISOString().slice(0,10);
+ const dayMs=864e5,exam=Date.parse(examDate+"T00:00:00Z"),start=Date.parse(today+"T00:00:00Z");
+ if(isNaN(exam)||isNaN(start))throw new Error("That date does not exist");
+ const gap=Math.round((exam-start)/dayMs);
+ if(gap<0)throw new Error("Exam date is in the past — pick a future date");
+ const mins=Math.min(720,Math.max(15,parseInt(minsPerDay)||120));
+ const studyDays=gap===0?1:gap; /* today .. day before exam; gap=0 = exam today, revision only */
+ const days=[];
+ for(let i=0;i<studyDays;i++){
+  const date=new Date(start+i*dayMs).toISOString().slice(0,10);
+  const isRevision=gap>=2&&i===studyDays-1;
+  const learnDays=gap>=2?studyDays-1:studyDays;
+  const todays=isRevision?[]:clean.filter((_,j)=>j%learnDays===i);
+  days.push({date,topics:todays,revision:isRevision||gap<=1,
+   minsEach:todays.length?Math.max(5,Math.floor(mins/todays.length)):mins})}
+ return {examDate,today,gap,minsPerDay:mins,topics:clean,days}}
+function studyPlanText(examDate,topics,todayIso,minsPerDay){
+ const p=studyPlan(examDate,topics,todayIso,minsPerDay);
+ const lines=["Study plan — exam "+p.examDate+" ("+(p.gap===0?"today":p.gap+" day"+(p.gap===1?"":"s")+" to go")+") · "+p.topics.length+" topic(s) · "+p.minsPerDay+" min/day",""];
+ for(const d of p.days){
+  if(d.revision&&!d.topics.length)lines.push(d.date+" — REVISION: all "+p.topics.length+" topics, flashcards + past questions ("+p.minsPerDay+" min)");
+  else lines.push(d.date+" — "+d.topics.map(t=>t+" ("+d.minsEach+" min)").join(" · ")+(d.revision?" · then quick revision of everything":""))}
+ lines.push("","Rule: finish the day's topics before adding new ones. Grade flashcards honestly — Again is information, not failure.");
+ return lines.join("\n")}
+function healthCheck(now){
+ now=now||Date.now();
+ const counts={};let total=0;
+ for(const k of DATA_KEYS){counts[k]=Array.isArray(S[k])?S[k].length:0;total+=counts[k]}
+ let bytes=0;try{bytes=new Blob([snap()]).size}catch(e){bytes=snap().length}
+ const fronts=S.cards.map(c=>String(c.front).trim().toLowerCase());
+ const dupCards=fronts.length-new Set(fronts).size;
+ const overdue=S.cards.filter(c=>c.due<=now).length;
+ const backupAgeDays=S.lastExport?Math.floor((now-S.lastExport)/864e5):null;
+ const warnings=[];
+ if(total>0&&backupAgeDays===null)warnings.push("No backup exported yet — export from Settings (Ctrl+S).");
+ else if(backupAgeDays!==null&&backupAgeDays>7)warnings.push("Last backup was "+backupAgeDays+" days ago — export again.");
+ if(bytes>4*1024*1024)warnings.push("Storage is over 4 MB — browsers may evict it; export and trim old notes/journal.");
+ if(dupCards>0)warnings.push(dupCards+" duplicate flashcard front(s) — delete copies in Flashcards.");
+ if(overdue>50)warnings.push(overdue+" flashcards overdue — review a few daily instead of cramming.");
+ return {counts,total,bytes,backupAgeDays,dupCards,overdueCards:overdue,
+  openTasks:S.tasks.filter(t=>!t.done).length,warnings,
+  ok:warnings.length===0}}
+function healthText(){
+ const h=healthCheck();
+ const kb=h.bytes<1024?h.bytes+" B":(h.bytes/1024).toFixed(1)+" KB";
+ return ["Backup health check — "+(h.ok?"✓ all good":"⚠ "+h.warnings.length+" warning(s)"),"",
+  "Records: "+h.total+" total ("+DATA_KEYS.map(k=>k+" "+h.counts[k]).join(" · ")+")",
+  "Storage size: ~"+kb+" (local browser storage, no server)",
+  "Last backup: "+(h.backupAgeDays===null?"never":h.backupAgeDays===0?"today":h.backupAgeDays+" day(s) ago"),
+  "Flashcards: "+h.counts.cards+" total · "+h.overdueCards+" due · "+h.dupCards+" duplicate front(s)",
+  "Open tasks: "+h.openTasks,"",
+  ...(h.warnings.length?h.warnings.map(w=>"⚠ "+w):["✓ Nothing needs attention. Export a backup weekly and you are safe."])].join("\n")}
+$("importCardsBtn").onclick=()=>{const r=importCards($("cardImport").value);
+ if(r.cards.length)$("cardImport").value="";
+ out("Flashcard import: "+r.cards.length+" added · "+r.dupes+" duplicate(s) skipped · "+r.skipped+" line(s) skipped (need front | back).")};
+$("studyBtn").onclick=()=>{try{$("studyOut").textContent=
+ studyPlanText($("studyDate").value,$("studyTopics").value.split(/[\n,]/),null,$("studyMins").value)}
+ catch(e){$("studyOut").textContent="Error: "+e.message+" — pick a future exam date and list topics."}};
+$("studySaveBtn").onclick=()=>{try{
+ const topics=$("studyTopics").value.split(/[\n,]/);
+ const p=studyPlan($("studyDate").value,topics,null,$("studyMins").value);
+ addNote("Study plan — exam "+p.examDate,studyPlanText(p.examDate,topics,null,p.minsPerDay));
+ for(const d of p.days)for(const t of d.topics)S.tasks.push({id:uid(),text:"Study "+t+" ("+d.date+")",done:false});
+ save();render();toast("Study plan saved as note + tasks");out("Study plan saved: 1 note + "+p.topics.length+" study task(s). Exam "+p.examDate+".")}
+ catch(e){out("Error: "+e.message)}};
+$("healthBtn").onclick=()=>{$("healthOut").textContent=healthText()};
+$("printBtn").onclick=()=>window.print();
+$("printBtn2").onclick=()=>window.print();
+
 applyLang();
 
 applyTheme();
